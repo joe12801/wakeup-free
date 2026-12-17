@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """Windows 唤醒词（Porcupine 2.2.x / 3.x / 4.x 本地补丁版，激活已绕过）
 
@@ -7,6 +7,7 @@
 常用：
     python wakeword_win.py                       # 麦克风，默认 xiaoqi（小七，中文 2.2）
     python wakeword_win.py heygoogle             # 麦克风，hey google（英文 2.2）
+    python wakeword_win.py hilucy                # 麦克风，hi lucy（英文 2.2）
     python wakeword_win.py doubao                # 麦克风，你好豆包（中文 v4 / 4.0.3）
     python wakeword_win.py xiaohuatuo            # 麦克风，小华佗（中文 v3 / 3.0.5）
     python wakeword_win.py porcupine             # 麦克风，内置 porcupine（英文）
@@ -31,8 +32,14 @@ KEY = "s+tdprlAapYN2SVkJatxO4wzD7Bp5SQyfDCPk+uap3VdfdXKPUcnWA=="
 PRESETS = {
     "xiaoqi":    {"engine": "2.2.1", "ppn": "ppn/xiaoqi_zh_windows_v2_2_0.ppn",   "model": "ppn/porcupine_params_zh_v2_2.pv", "desc": "小七（中文 v2.2）"},
     "heygoogle": {"engine": "2.2.1", "ppn": "ppn/hey-google_en_windows_v2_2_0.ppn", "model": None,                              "desc": "hey google（英文 v2.2）"},
+    "hilucy":    {"engine": "2.2.1", "ppn": "ppn/hi-lucy_en_windows_v2_2_0.ppn", "model": None,                              "desc": "hi lucy（英文 v2.2，Orator 默认）"},
     "doubao":    {"engine": "4.0.3", "ppn": "ppn/nihaodoubao_zh_windows_v4_0_0.ppn", "model": "ppn/porcupine_params_zh_v4.pv",  "desc": "你好豆包（中文 v4）"},
+    "nihao":     {"engine": "4.0.3", "ppn": "ppn/你好_windows.ppn", "model": "ppn/porcupine_params_zh_v4.pv", "desc": "你好（官方中文 v4）"},
+    "kafei":     {"engine": "4.0.3", "ppn": "ppn/咖啡_windows.ppn", "model": "ppn/porcupine_params_zh_v4.pv", "desc": "咖啡（官方中文 v4）"},
+    "shuijiao":  {"engine": "4.0.3", "ppn": "ppn/水饺_windows.ppn", "model": "ppn/porcupine_params_zh_v4.pv", "desc": "水饺（官方中文 v4）"},
+    "haozhu":    {"engine": "4.0.3", "ppn": "ppn/豪猪_windows.ppn", "model": "ppn/porcupine_params_zh_v4.pv", "desc": "豪猪（官方中文 v4）"},
     "porcupine": {"engine": "2.2.1", "keywords": ["porcupine"],                                                                  "desc": "内置 porcupine（英文）"},
+    # 下面这些指向仓库里的 ../zh_wakewords（单独使用本目录时不存在，忽略即可）
     "andrew":    {"engine": "2.2.1", "ppn": "../zh_wakewords/v2_2_0/andrew_zh_windows_v2_2_0.ppn",       "model": "../zh_wakewords/v2_2_0/porcupine_params_zh.pv",                         "desc": "andrew（中文 v2.2）"},
     "beibei":    {"engine": "3.0.5", "ppn": "../zh_wakewords/v3_windows/你好-北北_zh_windows_v3_0_0.ppn",  "model": "../zh_wakewords/v3_windows/porcupine_params_zh.pv",                     "desc": "你好北北（中文 v3）"},
     "zhushou":   {"engine": "3.0.5", "ppn": "../zh_wakewords/v3_windows/助手_zh_windows_v3_0_0.ppn",     "model": "../zh_wakewords/v3_windows/porcupine_params_zh.pv",                     "desc": "助手（中文 v3）"},
@@ -76,6 +83,7 @@ def load_engine(name):
         print("[!] 找不到引擎目录: %s" % d); sys.exit(1)
     # 4.0.x 的 pvporcupine 在 import 时会 import requests（只有在线激活用到，补丁版不会真发请求）；
     # 没装 requests 时塞一个最小占位模块，保持绿色目录不用 pip 装任何东西。
+    # 注：2026-12-18 的 wakeword_windows.zip 原版脚本漏了这段，4.0.3 预设会报 ModuleNotFoundError；仓库版已补回。
     try:
         import requests  # noqa: F401
     except ImportError:

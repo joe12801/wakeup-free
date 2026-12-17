@@ -2,24 +2,29 @@
 
 所有结果均为 2026-12-18 实测。测试环境：
 
-- **测试机 A**：Windows 本机，Python 3.10，pvporcupine 2.2.1 / 4.0.3（绿色引擎 4.0.3 另有 3.0.5）
-- **测试机 B**：`192.168.2.206`（Armbian，aarch64，CPU part `0xd03` → cortex-a53-aarch64，glibc 2.35），pvporcupine 2.2.1 / 3.0.5 / 4.0.3
+- **测试机 A**：Windows 本机，Python 3.13，绿色引擎 2.2.1 / 3.0.5 / 4.0.3（另有系统 pvporcupine 2.2.1 / 4.0.3）
+- **测试机 B**：`192.168.2.206`（Armbian，aarch64，CPU part `0xd03` → cortex-a53-aarch64，glibc 2.35，Python 3.10），pvporcupine 2.1.0 / 2.2.1 / 3.0.5 / 4.0.3
 - **对照设备**：LX06 小爱音箱 Pro（armv7l 32 位，glibc 2.25）→ 目前跑不了 2.2.x 补丁库
 
 ## 1. 总表
 
 | 包 | SDK | 平台 / 架构 | 补丁内容 | 结论 |
 |---|---|---|---|---|
-| `wakeword_windows` | 2.2.1 | Windows x64 | 过期 + 激活绕过 | ✅ 真实语音命中（小七 / hey google / porcupine） |
-| `wakeword_windows` | 4.0.3 | Windows x64 | 激活绕过 | ✅ 真实语音命中（你好豆包 v4） |
-| `porcupine_2.2.x_activation_bypass` | 2.2.1 | Linux aarch64 `cortex-a53-aarch64` | 过期 + 激活绕过 | ✅ 206 真机：Hi Moss 5 种音色全命中 |
+| `wakeword_windows` | 2.2.1 | Windows x64 | 过期 + 激活绕过 | ✅ 真实语音命中（小七 / hey google / hi lucy / andrew / porcupine；见 §2.5） |
+| `wakeword_windows` | 4.0.3 | Windows x64 | 激活绕过 | ✅ 真实语音命中（你好豆包 + 官方 你好/咖啡/水饺/豪猪 v4，全 4/4；见 §2.5） |
+| `wakeword_windows` | 3.0.5 | Windows x64 | 激活绕过 | ✅ 真实语音命中（小华佗 / 你好北北 / 助手 + 内置 16 英文词 4/4） |
+| `wakeword_windows` 新包（2026-12-18 zip） | 2.2.1 + 4.0.3 | Windows x64 | 补丁 DLL，但 zip 原版脚本缺 `requests` 占位 | ⚠️ 8 个 `.ppn` + 两引擎各 16 内置词 40 用例全 4/4；⚠️ 原版脚本 4.0.3 预设 `ModuleNotFoundError`，**仓库版已修**（§2.5） |
+| `porcupine_2.2.x_activation_bypass` | 2.2.1 | Linux aarch64 `cortex-a53-aarch64` | 过期 + 激活绕过 | ✅ 206 真机：Hi Moss 5 种音色全命中；MOSS 新包 8 词 + B/C 全 4/4 |
 | `porcupine_2.2.x_activation_bypass` | 2.2.1 | Linux aarch64 `cortex-a72-aarch64` | 过期 + 激活绕过 | ⚠️ 仅静态核对，未上真机 |
 | `porcupine_2.2.x_activation_bypass` | 2.2.1 | Windows x64（2.2.1 DLL） | 过期 + 激活绕过 | ✅ create / process(静音) / delete 通过；真实语音见 `wakeword_windows` |
 | `porcupine_4.0.3_windows_bypass` | 4.0.3 | Windows x64 | 激活绕过（6 字节） | ✅ create / process 20 帧 / delete 通过；官方 48 词加载 48/48、42 词全音色命中 |
 | `porcupine_4.0.3_raspberry-pi-aarch64_bypass` | 4.0.3 | Linux aarch64 · cortex-a53-aarch64 | 激活绕过（新增，4 字节） | ✅ 新增（206 实机）：官方 v4 树莓派 20 词（en 16 + zh 4）全部 4/4、负样本 0 |
+| `porcupine_2.1.0_raspberry-pi-aarch64_bypass` | **2.1.0** | Linux aarch64 · cortex-a53-aarch64 | 激活绕过（新增，4 字节 `0x4CFC`） | ✅ 新增（206 实机）：MOSS `old_v2_1_official_en` 16 词全部 4/4、负样本 0（§2.6） |
 | `official_ppn_2026-12-18`（Windows 48 词） | 4.0.3 | Windows x64 | 配 4.0.3 Windows 绕过库 | ✅ 48/48 加载；42 词全音色命中，6 词部分命中，总 166/175 音色；负样本 0 |
 | `official_ppn_2026-12-18`（树莓派 20 词） | 4.0.3 | Linux aarch64 · cortex-a53-aarch64 | 配 4.0.3 aarch64 绕过库 | ✅ 20/20 全 4/4；负样本 0 |
-| `MOSS_all` aarch64 | 2.2.1 | Linux aarch64 | 与 bypass 包同一文件（sha256 相同） | ✅ 同 a53 实测 |
+| `MOSS_all` aarch64 | 2.2.1 | Linux aarch64 | 与 bypass 包同一文件（sha256 相同） | ✅ 同 a53 实测；新包顶层 8 词 + hi-moss B/C 共 10 词全 4/4（§2.6） |
+| `MOSS_all` variants v3.0.0 | 3.0.5 | Linux aarch64 · cortex-a53-aarch64 | 3.0.5 补丁库 | ✅ hi-moss v3.0.0 4/4（ver 3.0.0） |
+| `MOSS_all` variants old v2.1（16 词） | 2.1.0 | Linux aarch64 · cortex-a53-aarch64 | 2.1.0 补丁库（新增） | ✅ 16/16 全 4/4；2.2.1 下 16/16 加载失败（`2.1.0 vs 2.2.0`） |
 | `MOSS_all` 32 位 ARM（arm11 / a53 / a7 / a72） | 2.2.x | 32 位 ARM | ❌ 只有过期补丁 | ❌ 激活仍被拒；且需 GLIBC_2.28，LX06 只有 2.25 |
 | `zh_wakewords` v4 | 4.0.3 | Windows x64 | 需配合 4.0.3 绕过库 | ✅ 可用（已实测「你好豆包」） |
 | `porcupine_3.0.5_windows_bypass` | pvporcupine 3.0.5 | Windows x64 | 激活绕过（6 字节） | ✅ 新增：小华佗 4/4、你好北北 4/4、助手 3/4；内置 16 英文词 4/4 |
@@ -65,11 +70,31 @@
 - **206 aarch64 a53（4.0.3 + 新补丁 `.so`）**：树莓派 20 词（en 16 + zh 4）全部 `4/4`、负样本 0 误触、首次命中 1.14–1.49s。
 - 没测：意大利语 2 音色、日语 2、韩语 3（该语言 edge-tts 可选音色本就少）；没有做多语言之间的交叉互听；a72/a76 未测。
 
+### 2.5 新包复测 `wakeword_windows.zip`（2026-12-18，详见 [moss-ww-report.md](moss-ww-report.md)）
+
+- **8 个 `.ppn`**（xiaoqi、hey google、hi lucy、你好豆包、官方 你好/咖啡/水饺/豪猪）全部 **4/4** 命中（1.06–1.66s），负样本 0/8。
+- **2.2.1 / 4.0.3 两引擎各 16 个内置英文词**：全部 **4/4**（1.15–1.60s），合计 40 用例全过、负样本 0。
+- 中文 6 词交叉互听（xiaoqi / doubao / nihao / kafei / shuijiao / haozhu）**0 误触**；`heygoogle ↔ hilucy` 0。
+- ⚠️ **zip 原版 `wakeword_win.py` 漏了 4.0.x 的 `requests` 占位模块**：无 `requests` 的机器上 5 个 4.0.3 预设直接 `ModuleNotFoundError`（2.2.1 预设不受影响）。**仓库版已修**，15 个预设逐个 `--wav` 验证全 `[HIT]`（RC=0），4 个反例 RC=2。
+
+### 2.6 新包复测 `MOSS_all.zip`（2026-12-18，206 aarch64 a53，详见 [moss-ww-report.md](moss-ww-report.md)）
+
+- **顶层 8 词**（hi-moss / Hello-Kitty / hi-ada / hi-amy / hi-lisa / hi-google / hey-google / google）+ **hi-moss B/C 两个 build**：10/10 全 **4/4**（1.12–1.50s），负样本 0/8；包内 `test_words.py wav` → `hit=15 miss=0`。
+- **hi-moss v3.0.0**（`variants/`）：配 pvporcupine 3.0.5 + 3.0.5 aarch64 补丁库 **4/4**（ver 3.0.0，1.31–1.38s）；2.2.1 下报 `3.0.0 vs 2.2.0`。
+- **`variants/old_v2_1_official_en/` 16 个旧 v2.1 官方词**：2.2.1 下 16/16 加载失败（`keyword file is '2.1.0' while the library is '2.2.0'`）；用**新做的 pvporcupine 2.1.0 补丁**（[porcupine-2.1.0-bypass.md](porcupine-2.1.0-bypass.md)，4 字节 `0x4CFC`）后 **16/16 全 4/4**（1.15–1.60s），负样本 0/32×16。
+- ⚠️ **交叉互触**：`google` / `hey-google` / `hi-google` 三词互相触发（都含 "google"）：`google` 检测器被另外两个词各触发 4 条（共 8 条），`hey-google ↔ hi-google` 互触各 4 条；其余 5 词两两 0 误触。**建议三词只启用一个。**
+
+### 2.7 pvporcupine 2.1.0 树莓派 aarch64 补丁（新增）
+
+- 文件 `lib/raspberry-pi/cortex-a53-aarch64/libpv_porcupine.so`（249,848 B），只改 1 处 4 字节：偏移 `0x4CFC` `f3 03 00 2a`（`mov w19, w0`）→ `f3 03 1f 2a`（`mov w19, wzr`），位于 `pv_porcupine_init@0x4740` 内 `bl 0xe5d0`（激活检查）之后。
+- 原版 sha256 `bd56af3b…` → 补丁 `7724adcc…`；原版 create 抛 `PorcupineInvalidArgumentError`（stderr `[ERROR] Forbidden`），补丁后 `CREATE_OK ... version=2.1.0`。
+- `apply_pi210.sh` 四路径（幂等跳过 / 备份+替换 / sha 变化 / 版本不匹配守卫拒绝）实测通过；2.1.0 仅 a53 aarch64，a72/a76 与 Windows 2.1.0 未做。
+
 ## 3. 已知限制
 
 1. **只测了合成语音**（TTS 念出唤醒词），真人麦克风在距离/噪声下的灵敏度、误唤醒率未系统测试。
 2. **跨平台 `.ppn` 不可混用**：Windows 库解不开树莓派 `.ppn`，反之亦然（`incorrect format or belongs to a different platform`）。
-3. **版本不可混用**：4.0.3 不认 v2.2.0 的 `.ppn`（`File is '2.2.0' while library is '4.0.0'`）；v3 词需 3.0.5（2026-12-18 已补：Windows x64 与 aarch64 a53 两个 3.0.5 补丁库）。
+3. **版本不可混用**：4.0.3 不认 v2.2.0 的 `.ppn`（`File is '2.2.0' while library is '4.0.0'`）；v3 词需 3.0.5（2026-12-18 已补：Windows x64 与 aarch64 a53 两个 3.0.5 补丁库）；v2.1.0 旧词需 2.1.0（2026-12-18 已补 aarch64 a53 补丁库）。
 4. **2.2.x create 时的 stderr 噪音**：会打印 `[ERROR] This version of Picovoice software is no longer supported. Please upgrade to continue using.`，这是激活失败日志，但补丁已忽略返回值，不影响创建成功。
 5. **32 位 ARM 暂未做激活绕过**：arm11 / cortex-a53 / cortex-a7 / cortex-a72 四个库仅含过期补丁；且这些旧库依赖 `GLIBC_2.28`（`mkdir@GLIBC_2.28`），LX06（glibc 2.25）无法加载。
 6. **`MOSS_all` 里的旧 AccessKey 已被停用**；补丁版对 key 的要求只剩格式合法（32 字节 base64）。
@@ -77,6 +102,9 @@
 8. **4.0.3 aarch64 补丁只做了 `cortex-a53-aarch64`**（树莓派 3B/3B+/Zero 2 W / 206）；`cortex-a72`（`8736d6be…`）与 `cortex-a76`（`36bed63a…`）是不同二进制，未做、未测。4.0.3 的 Windows 版与 a53 版需要 `requests` 模块存在（或占位模块）。
 9. **官方 6 个部分命中词**看起来是音色/方言差异（pt-PT 打不中 pt-BR 训练的 `abacaxi` / `fenômeno` 等），不是模型故障；需要目标场景时请用真人录音复测。
 10. 官方合集里的「小爱同学 / 天猫精灵 / 你好小智」并不存在，需要自己在 Picovoice Console 训练。
+11. **google 家族三词互触**：`MOSS_all` 里 `google` / `hey-google` / `hi-google` 互相触发（词都含 google），同时启用会一次喊出多个命中，建议只留一个；官方 v2.1/v2.2/v3/v4 的 `google` 组合同理。
+12. **`wakeword_windows.zip` 原版脚本**缺 4.0.x 的 `requests` 占位（没装 requests 时 4.0.3 预设崩）；仓库版 `wakeword_win.py` 已修，zip 原件保持交付原样。
+13. **2.1.0 补丁只做了 cortex-a53-aarch64**（206 实测）；a72/a76 aarch64 与 Windows 2.1.0 未做。2.2.x / 3.0.5 / 4.0.3 的 32 位 ARM 库仍只有过期补丁。
 
 ## 4. 复现命令
 
@@ -109,4 +137,15 @@ python3 packages/porcupine_4.0.3_raspberry-pi-aarch64_bypass/test_smoke.py \
 cd packages/wakeword_windows
 python wakeword_win.py xiaoqi --wav tts_wakewords/xiaoqi.wav
 python wakeword_win.py doubao --wav tts_wakewords/doubao.wav
+python wakeword_win.py hilucy --wav tts_wakewords/hilucy.wav
+
+# 206：MOSS_all 自检（v2.2 八词 + 15 条随包 wav）
+cd packages/MOSS_all && python3 test_words.py wav        # → hit=15 miss=0
+
+# 206：pvporcupine 2.1.0 补丁（独立目录，不动系统 2.2.1）
+pip3 install --no-deps --target /tmp/pv210 pvporcupine==2.1.0
+cp packages/porcupine_2.1.0_raspberry-pi-aarch64_bypass/raspberry-pi/cortex-a53-aarch64/libpv_porcupine.so \
+   /tmp/pv210/pvporcupine/lib/raspberry-pi/cortex-a53-aarch64/
+PYTHONPATH=/tmp/pv210 python3 packages/porcupine_2.1.0_raspberry-pi-aarch64_bypass/test_smoke.py \
+   "packages/MOSS_all/variants/old_v2_1_official_en/hey google_raspberry-pi.ppn"
 ```

@@ -9,8 +9,9 @@
 
 ## 一句话结论
 
-- **Windows**：现在可以直接跑，真实语音已验证命中 → 用 `packages/wakeword_windows/`（绿色目录，不用 pip 装 pvporcupine）。
-- **aarch64 Linux / 树莓派 64 位（A53）**：`packages/porcupine_2.2.x_activation_bypass/`（pvporcupine 2.2.1 + 补丁 `.so`，真实语音已验证命中 Hi Moss）；v4 词用 `packages/porcupine_4.0.3_raspberry-pi-aarch64_bypass/`（2026-12-18 新增，官方 20 个树莓派词全部 4/4）。
+- **Windows**：现在可以直接跑，真实语音已验证命中 → 用 `packages/wakeword_windows/`（绿色目录，不用 pip 装 pvporcupine）。2026-12-18 新包新增 `hi-lucy` 与官方中文 v4 `你好 / 咖啡 / 水饺 / 豪猪`，**8 个 `.ppn` + 2.2.1/4.0.3 各 16 内置词全部 4/4**；⚠️ 新 zip 里 `wakeword_win.py` 漏了 `requests` 占位（4.0.3 预设会崩），**仓库版已修复**。详见 [`docs/moss-ww-report.md`](docs/moss-ww-report.md)。
+- **aarch64 Linux / 树莓派 64 位（A53）**：`packages/porcupine_2.2.x_activation_bypass/`（pvporcupine 2.2.1 + 补丁 `.so`，真实语音已验证命中 Hi Moss）；v4 词用 `packages/porcupine_4.0.3_raspberry-pi-aarch64_bypass/`（官方 20 个树莓派词全部 4/4）；v2.1.0 旧词用 `packages/porcupine_2.1.0_raspberry-pi-aarch64_bypass/`（2026-12-18 新增，4 字节补丁，16 个官方旧词全 4/4）。
+- **MOSS_all 树莓派英文合集**：`packages/MOSS_all/` —— 8 个 v2.2 词（hi-moss / Hello-Kitty / hi-ada / hi-amy / hi-lisa / hi-google / hey-google / google）+ `variants/`（hi-moss B/C、v3.0.0 用 3.0.5、16 个 v2.1 旧词用 2.1.0）；全部实测 4/4、负样本 0。⚠️ `google` 三词互相触发，**只启用一个**。详见 [`docs/moss.md`](docs/moss.md)。
 - **官方多语言合集**：`packages/official_ppn_2026-12-18/` —— 48 个 Windows v4 词（9 种语言）+ 20 个树莓派 v4 词；Windows 实测 48/48 加载、42 词全音色命中（6 词部分命中），树莓派 20/20 全 4/4，负样本 0 误触。详见 [`docs/official-ppn.md`](docs/official-ppn.md)。
 - **中文唤醒词**：`.ppn` 收集在 `packages/zh_wakewords/`；v4 走 4.0.3 引擎，v2.2 走 2.2.1 引擎，v3 走 3.0.5 引擎（2026-12-18 已做 3.0.5 激活绕过：Windows + aarch64 a53，4.0.3 补充 aarch64 a53）。全部词逐个实测结果见 [`docs/wakeword-test-report.md`](docs/wakeword-test-report.md)，一页汇报版见 [`docs/wakeword-test-report.html`](docs/wakeword-test-report.html)。
 - **32 位 ARM（LX06 等 armv7l，glibc 2.25）**：**暂不可用** —— 2.2.x 的 32 位库只有过期补丁、没有激活绕过，且依赖 `GLIBC_2.28`。
@@ -19,18 +20,21 @@
 
 | 包 | SDK | 平台 / 架构 | 补丁 | 状态 |
 |---|---|---|---|---|
-| `wakeword_windows` | pvporcupine 2.2.1 | Windows x64 | 过期 + 激活绕过 | ✅ **真实语音命中**（小七 / andrew / hey google / 内置 16 英文词） |
+| `wakeword_windows` | pvporcupine 2.2.1 | Windows x64 | 过期 + 激活绕过 | ✅ **真实语音命中**（小七 / hey google / hi lucy / andrew / 内置 16 英文词） |
 | `wakeword_windows`（3.0.5 引擎） | pvporcupine 3.0.5 | Windows x64 | 激活绕过（新增） | ✅ **真实语音命中**（小华佗 / 你好北北 / 助手 + 内置 16 英文词） |
-| `wakeword_windows`（4.0.3 引擎） | pvporcupine 4.0.3 | Windows x64 | 激活绕过 | ✅ **真实语音命中**（你好豆包 / 再见吧 / 早中晚 + 内置 16 英文词） |
-| `porcupine_2.2.x_activation_bypass` | pvporcupine 2.2.1 | Linux aarch64 · cortex-a53-aarch64 | 过期 + 激活绕过 | ✅ 206 真机：Hi Moss 5 种音色全命中，负样本不误触 |
+| `wakeword_windows`（4.0.3 引擎） | pvporcupine 4.0.3 | Windows x64 | 激活绕过 | ✅ **真实语音命中**（你好豆包 / 你好 / 咖啡 / 水饺 / 豪猪 / 再见吧 / 早中晚 + 内置 16 英文词，全 4/4） |
+| `wakeword_windows` 新 zip 原件 | 2.2.1 + 4.0.3 | Windows x64 | ⚠️ 脚本缺 `requests` 占位 | ⚠️ 4.0.3 预设崩；**仓库版已修**（15 预设逐个 `[HIT]`） |
+| `porcupine_2.2.x_activation_bypass` | pvporcupine 2.2.1 | Linux aarch64 · cortex-a53-aarch64 | 过期 + 激活绕过 | ✅ 206 真机：Hi Moss 5 种音色全命中；MOSS 新包 8 词 + B/C 全 4/4 |
 | 同上 | pvporcupine 2.2.1 | Linux aarch64 · cortex-a72-aarch64 | 过期 + 激活绕过 | ⚠️ 仅静态核对，未上真机 |
 | 同上 | pvporcupine 2.2.1 | Windows x64 | 过期 + 激活绕过 | ✅ create/静音 process/delete 通过 |
+| `porcupine_2.1.0_raspberry-pi-aarch64_bypass`（新增） | pvporcupine 2.1.0 | Linux aarch64 · cortex-a53-aarch64 | 激活绕过（新增，4 字节） | ✅ 206 真机：MOSS `old_v2_1_official_en` 16 词全 4/4、负样本 0 |
 | `porcupine_4.0.3_windows_bypass` | pvporcupine 4.0.3 | Windows x64 | 激活绕过（6 字节） | ✅ 真实语音命中（v4 中文词全 4/4）；官方合集 48 词加载 48/48、42 词全音色命中 |
 | `porcupine_3.0.5_windows_bypass` | pvporcupine 3.0.5 | Windows x64 | 激活绕过（新增，6 字节） | ✅ 真实语音命中（v3 三个中文词） |
-| `porcupine_3.0.5_raspberry-pi-aarch64_bypass` | pvporcupine 3.0.5 | Linux aarch64 · cortex-a53-aarch64 | 激活绕过（新增，4 字节） | ✅ 206 真机：派蒙 4/4、魔镜 4/4、蛋卷 2/4、可莉可莉 1/4（0.7 灵敏度 4/4） |
+| `porcupine_3.0.5_raspberry-pi-aarch64_bypass` | pvporcupine 3.0.5 | Linux aarch64 · cortex-a53-aarch64 | 激活绕过（新增，4 字节） | ✅ 206 真机：派蒙 4/4、魔镜 4/4、蛋卷 2/4、可莉可莉 1/4（0.7 灵敏度 4/4）；hi-moss v3.0.0 4/4 |
 | `porcupine_4.0.3_raspberry-pi-aarch64_bypass` | pvporcupine 4.0.3 | Linux aarch64 · cortex-a53-aarch64 | 激活绕过（新增，4 字节） | ✅ 206 真机：官方 v4 树莓派 20 词全部 4/4、负样本 0 误触 |
 | `official_ppn_2026-12-18` | pvporcupine 4.0.3 | Windows x64 / Linux aarch64 a53 | 需配合上面两个 4.0.3 补丁库 | ✅ 48 个 Windows 词加载 48/48、42 词全音色命中（166/175 音色）、6 词部分命中、负样本 0；树莓派 20 词 20/20 全 4/4 |
-| `MOSS_all`（aarch64 两个库） | pvporcupine 2.2.1 | Linux aarch64 | 同上（sha256 与 bypass 包一致） | ✅ 同 a53 实测 |
+| `MOSS_all`（顶层 8 词 + B/C + aarch64 两库） | pvporcupine 2.2.1 | Linux aarch64 | 同上（sha256 与 bypass 包一致） | ✅ 10 词全 4/4；`google`/`hey-google`/`hi-google` 互触（只用一个） |
+| `MOSS_all`（variants v3.0.0 / old v2.1） | 3.0.5 / 2.1.0 | Linux aarch64 a53 | 配 3.0.5 / 新 2.1.0 补丁库 | ✅ hi-moss v3 4/4；16 个 v2.1 官方词 16/16 全 4/4 |
 | `MOSS_all`（arm11/a53/a7/a72 32 位） | pvporcupine 2.2.x | 32 位 ARM | ❌ 仅过期补丁，激活绕过未做 | ❌ 不可用；且需 GLIBC_2.28，LX06 只有 2.25 |
 | `zh_wakewords` v4 | pvporcupine 4.0.3 | Windows x64 | 需配合 4.0.3 绕过库 | ✅ 可用（`wakeword_windows` 已实测「你好豆包」） |
 | `zh_wakewords` v3 | pvporcupine 3.0.5 | Windows / 树莓派 aarch64 | 需配合 3.0.5 补丁库 | ✅ 可用；`派蒙派蒙`（linux x86_64）未做补丁/未测 |
@@ -50,20 +54,23 @@ wakeup-free/
 │  ├─ porcupine-3.0.5-bypass.md     # 3.0.5 激活绕过（Windows + aarch64 a53）
 │  ├─ porcupine-4.0.3-bypass.md     # 4.0.3 激活绕过（Windows 6 字节 / aarch64 a53 4 字节）
 │  ├─ official-ppn.md               # ★ 官方 v4 多语言合集实测（48 Windows 词 + 20 树莓派词）
+│  ├─ moss-ww-report.md             # ★ 新包 MOSS_all + wakeword_windows 逐词实测（2026-12-18）
+│  ├─ porcupine-2.1.0-bypass.md     # ★ pvporcupine 2.1.0 树莓派 aarch64 a53 激活绕过（4 字节）
 │  ├─ wakeword-test-report.md       # ★ 全部唤醒词逐词实测报告（4 音色 + 负样本 + 交叉误触）
 │  ├─ wakeword-test-report.html     # ★ 一页汇报（A4 单页，可直接打印/分享）
 │  ├─ windows-wakeword.md           # Windows 绿色版 wakeword_windows 用法
-│  ├─ moss.md                       # hi-moss 包说明
+│  ├─ moss.md                       # MOSS_all 包说明（8 词 + variants + 实测）
 │  └─ zh-wakewords.md               # 中文 .ppn 清单
 ├─ packages/
-│  ├─ wakeword_windows/             # ★ Windows 直接跑：wakeword_win.py + engines(2.2.1/3.0.5/4.0.3) + ppn + tts 样本
+│  ├─ wakeword_windows/             # ★ Windows 直接跑：wakeword_win.py + engines(2.2.1/3.0.5/4.0.3) + ppn(8 个) + tts 样本(26 条)
 │  ├─ official_ppn_2026-12-18/      # ★ 官方 v4 多语言合集：48 Windows + 20 树莓派 ppn + 9 个 params + test_ppn.py
 │  ├─ porcupine_2.2.x_activation_bypass/   # 2.2.x 激活绕过库（aarch64 a53/a72 + Windows 2.2.1）
+│  ├─ porcupine_2.1.0_raspberry-pi-aarch64_bypass/  # 2.1.0 树莓派 aarch64 a53 .so 绕过（旧 v2.1 词用）
 │  ├─ porcupine_4.0.3_windows_bypass/      # 4.0.3 Windows DLL 绕过
 │  ├─ porcupine_3.0.5_windows_bypass/      # 3.0.5 Windows DLL 绕过（v3 词用）
 │  ├─ porcupine_3.0.5_raspberry-pi-aarch64_bypass/  # 3.0.5 树莓派 aarch64 a53 .so 绕过（v3 Pi 词用）
 │  ├─ porcupine_4.0.3_raspberry-pi-aarch64_bypass/  # 4.0.3 树莓派 aarch64 a53 .so 绕过（v4 Pi 词用）
-│  ├─ MOSS_all/                     # hi-moss 唤醒词 + 6 架构库 + 脚本
+│  ├─ MOSS_all/                     # 树莓派 8 个英文词 + variants + 6 架构库 + 脚本 + wav
 │  ├─ zh_wakewords/                 # 中文 .ppn（v2.2 / v3 / v4）与 params_zh
 │  └─ legacy/                       # 早期的「仅过期」补丁包（留档）
 ├─ tools/
@@ -79,8 +86,13 @@ wakeup-free/
 cd packages\wakeword_windows
 py -m pip install pyaudio                # 只有接麦克风才需要
 python wakeword_win.py                   # 默认「小七」(2.2.1)
-python wakeword_win.py heygoogle         # hey google
+python wakeword_win.py heygoogle         # hey google (2.2.1)
+python wakeword_win.py hilucy            # hi lucy (2.2.1)
 python wakeword_win.py doubao            # 你好豆包 (4.0.3 引擎)
+python wakeword_win.py nihao             # 你好（官方 v4，4.0.3）
+python wakeword_win.py kafei             # 咖啡（官方 v4，4.0.3）
+python wakeword_win.py shuijiao          # 水饺（官方 v4，4.0.3）
+python wakeword_win.py haozhu            # 豪猪（官方 v4，4.0.3）
 python wakeword_win.py zaijianba         # 再见吧 (4.0.3 引擎)
 python wakeword_win.py xiaohuatuo        # 小华佗 (3.0.5 引擎)
 python wakeword_win.py beibei            # 你好北北 (3.0.5 引擎)
@@ -89,10 +101,13 @@ python wakeword_win.py porcupine         # 内置 porcupine
 
 # 不接麦，用自带 TTS 样本快速自检（命中返回码 0，反例返回码 2）
 python wakeword_win.py xiaoqi    --wav tts_wakewords/xiaoqi.wav
+python wakeword_win.py hilucy    --wav tts_wakewords/hilucy.wav
 python wakeword_win.py doubao    --wav tts_wakewords/doubao.wav
+python wakeword_win.py haozhu    --wav tts_wakewords/haozhu.wav
 ```
 
-> `doubao`（4.0.3 引擎）若报 `No module named 'requests'`，先 `py -m pip install requests`（只有 4.0.3 需要）。
+> 仓库版 `wakeword_win.py` 已内置 4.0.x 的 `requests` 占位模块，**不用装 requests**。
+> 如果直接用 2026-12-18 的 `wakeword_windows.zip` 原件（脚本漏了占位），4.0.3 预设要么 `py -m pip install requests`，要么换成仓库版脚本。
 
 ### 2) aarch64 Linux / 树莓派 64 位
 
@@ -114,6 +129,17 @@ sh apply_pi403.sh
 python3 test_smoke.py ../official_ppn_2026-12-18/raspberry-pi/zh/你好_raspberry-pi.ppn \
         ../official_ppn_2026-12-18/params/porcupine_params_zh.pv
 # 期望：CREATE_OK sample_rate=16000 frame_length=512 version=4.0.0
+```
+
+旧 v2.1.0 词（`MOSS_all/variants/old_v2_1_official_en/` 的 16 个）用 2.1.0 补丁包（**独立目录安装，不动系统 2.2.1**）：
+
+```bash
+pip3 install --no-deps --target /tmp/pv210 pvporcupine==2.1.0
+cp packages/porcupine_2.1.0_raspberry-pi-aarch64_bypass/raspberry-pi/cortex-a53-aarch64/libpv_porcupine.so \
+   /tmp/pv210/pvporcupine/lib/raspberry-pi/cortex-a53-aarch64/
+PYTHONPATH=/tmp/pv210 python3 packages/porcupine_2.1.0_raspberry-pi-aarch64_bypass/test_smoke.py \
+   "packages/MOSS_all/variants/old_v2_1_official_en/hey google_raspberry-pi.ppn"
+# 期望：CREATE_OK ... version=2.1.0
 ```
 
 ### 3) 自己写代码接入
@@ -147,6 +173,8 @@ h.delete()
 - [docs/porcupine-3.0.5-bypass.md](docs/porcupine-3.0.5-bypass.md) — 3.0.5 补丁（Windows 6 字节 / aarch64 4 字节）
 - [docs/porcupine-4.0.3-bypass.md](docs/porcupine-4.0.3-bypass.md) — 4.0.3 补丁（Windows 6 字节 / aarch64 a53 4 字节）
 - [docs/official-ppn.md](docs/official-ppn.md) — **官方 v4 多语言合集实测（48 Windows 词 + 20 树莓派词）**
+- [docs/moss-ww-report.md](docs/moss-ww-report.md) — **新包 MOSS_all + wakeword_windows 逐词实测（2026-12-18）**
+- [docs/porcupine-2.1.0-bypass.md](docs/porcupine-2.1.0-bypass.md) — **pvporcupine 2.1.0 树莓派 aarch64 a53 激活绕过**
 - [docs/windows-wakeword.md](docs/windows-wakeword.md) — `wakeword_windows` 详细用法
 - [docs/zh-wakewords.md](docs/zh-wakewords.md) — 中文唤醒词清单
-- [docs/moss.md](docs/moss.md) — MOSS / hi-moss 包
+- [docs/moss.md](docs/moss.md) — MOSS_all 包（8 个树莓派英文词 + variants + 实测）
