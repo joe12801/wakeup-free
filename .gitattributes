@@ -1,0 +1,7 @@
+# 二进制资产
+*.so binary
+*.dll binary
+*.ppn binary
+*.pv binary
+*.wav binary
+*.zip binary

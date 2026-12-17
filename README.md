@@ -1,0 +1,120 @@
+# wakeup-free · 破解/离线可用的 Porcupine 唤醒词收集
+
+> 把「Picovoice Porcupine 本地唤醒词」在**无有效 AccessKey** 情况下跑起来所需的补丁库、`.ppn` 唤醒词、测试音频和验证记录集中到一起。
+> 全部内容来自本机与测试机（`192.168.2.206`，aarch64）实测，**2026-12-18**。
+
+⚠️ **仅供个人设备测试/学习使用，请保持仓库私有，不要公开分发。** `.ppn` 模型、`libpv_porcupine.*` 原生库版权归 Picovoice 及原厂所有；本仓库只保留补丁字节、脚本和验证文档。
+
+---
+
+## 一句话结论
+
+- **Windows**：现在可以直接跑，真实语音已验证命中 → 用 `packages/wakeword_windows/`（绿色目录，不用 pip 装 pvporcupine）。
+- **aarch64 Linux / 树莓派 64 位（A53）**：`packages/porcupine_2.2.x_activation_bypass/`（pvporcupine 2.2.1 + 补丁 `.so`），真实语音已验证命中（Hi Moss）。
+- **中文唤醒词**：`.ppn` 收集在 `packages/zh_wakewords/`；v4 走 4.0.3 引擎，v2.2 走 2.2.1 引擎，v3 暂无绕过。
+- **32 位 ARM（LX06 等 armv7l，glibc 2.25）**：**暂不可用** —— 2.2.x 的 32 位库只有过期补丁、没有激活绕过，且依赖 `GLIBC_2.28`。
+
+## 兼容性总表
+
+| 包 | SDK | 平台 / 架构 | 补丁 | 状态 |
+|---|---|---|---|---|
+| `wakeword_windows` | pvporcupine 2.2.1 | Windows x64 | 过期 + 激活绕过 | ✅ **真实语音命中**（xiaoqi、hey google、porcupine） |
+| `wakeword_windows`（4.0.3 引擎） | pvporcupine 4.0.3 | Windows x64 | 激活绕过 | ✅ **真实语音命中**（你好豆包 v4） |
+| `porcupine_2.2.x_activation_bypass` | pvporcupine 2.2.1 | Linux aarch64 · cortex-a53-aarch64 | 过期 + 激活绕过 | ✅ 206 真机：Hi Moss 5 种音色全命中，负样本不误触 |
+| 同上 | pvporcupine 2.2.1 | Linux aarch64 · cortex-a72-aarch64 | 过期 + 激活绕过 | ⚠️ 仅静态核对，未上真机 |
+| 同上 | pvporcupine 2.2.1 | Windows x64 | 过期 + 激活绕过 | ✅ create/静音 process/delete 通过 |
+| `porcupine_4.0.3_windows_bypass` | pvporcupine 4.0.3 | Windows x64 | 激活绕过 | ✅ create/process/delete 通过 |
+| `MOSS_all`（aarch64 两个库） | pvporcupine 2.2.1 | Linux aarch64 | 同上（sha256 与 bypass 包一致） | ✅ 同 a53 实测 |
+| `MOSS_all`（arm11/a53/a7/a72 32 位） | pvporcupine 2.2.x | 32 位 ARM | ❌ 仅过期补丁，激活绕过未做 | ❌ 不可用；且需 GLIBC_2.28，LX06 只有 2.25 |
+| `zh_wakewords` v4 | pvporcupine 4.0.3 | Windows x64 | 需配合 4.0.3 绕过库 | ✅ 可用（`wakeword_windows` 已实测「你好豆包」） |
+| `zh_wakewords` v3 | pvporcupine 3.0.5 | Windows / 树莓派 | 无绕过 | ❌ 服务端拒绝激活（需新 AccessKey 或另做补丁） |
+| `zh_wakewords` v2.2 | pvporcupine 2.2.1 | Windows | 配 2.2.1 绕过库 | ✅ 可用（`wakeword_windows` 已实测「小七」） |
+| `legacy/porcupine_2.2.x_*_patched` | pvporcupine 2.2.x | — | 仅过期补丁 | ❌ 历史版本，已被 activation_bypass 取代 |
+
+详细实测记录见 [`docs/compatibility.md`](docs/compatibility.md)。
+
+## 目录结构
+
+```
+wakeup-free/
+├─ README.md
+├─ docs/
+│  ├─ compatibility.md              # 全部实测记录与对照
+│  ├─ porcupine-2.2.x-bypass.md     # 2.2.x 过期+激活绕过（补丁偏移/脚本/回滚）
+│  ├─ porcupine-4.0.3-bypass.md     # 4.0.3 激活绕过
+│  ├─ windows-wakeword.md           # Windows 绿色版 wakeword_windows 用法
+│  ├─ moss.md                       # hi-moss 包说明
+│  └─ zh-wakewords.md               # 中文 .ppn 清单
+├─ packages/
+│  ├─ wakeword_windows/             # ★ Windows 直接跑：wakeword_win.py + engines(2.2.1/4.0.3) + ppn + tts 样本
+│  ├─ porcupine_2.2.x_activation_bypass/   # 2.2.x 激活绕过库（aarch64 a53/a72 + Windows 2.2.1）
+│  ├─ porcupine_4.0.3_windows_bypass/      # 4.0.3 Windows DLL 绕过
+│  ├─ MOSS_all/                     # hi-moss 唤醒词 + 6 架构库 + 脚本
+│  ├─ zh_wakewords/                 # 中文 .ppn（v2.2 / v3 / v4）与 params_zh
+│  └─ legacy/                       # 早期的「仅过期」补丁包（留档）
+├─ tools/
+│  └─ test_wav.py                   # 用已安装的 pvporcupine 直接测 wav/raw 是否命中
+└─ SHA256SUMS
+```
+
+## 快速开始
+
+### 1) Windows：直接跑（已验证）
+
+```powershell
+cd packages\wakeword_windows
+py -m pip install pyaudio                # 只有接麦克风才需要
+python wakeword_win.py                   # 默认「小七」(2.2.1)
+python wakeword_win.py heygoogle         # hey google
+python wakeword_win.py doubao            # 你好豆包 (4.0.3 引擎)
+python wakeword_win.py porcupine         # 内置 porcupine
+
+# 不接麦，用自带 TTS 样本快速自检（命中返回码 0，反例返回码 2）
+python wakeword_win.py xiaoqi    --wav tts_wakewords/xiaoqi.wav
+python wakeword_win.py doubao    --wav tts_wakewords/doubao.wav
+```
+
+> `doubao`（4.0.3 引擎）若报 `No module named 'requests'`，先 `py -m pip install requests`（只有 4.0.3 需要）。
+
+### 2) aarch64 Linux / 树莓派 64 位
+
+```bash
+pip3 install pvporcupine==2.2.1
+unzip packages/porcupine_2.2.x_activation_bypass.zip ...   # 或直接拷目录
+cd packages/porcupine_2.2.x_activation_bypass
+sh apply_pi.sh                                             # 自动识别 CPU part，备份后替换 .so
+python3 test_smoke.py ../MOSS_all/hi-moss_en_raspberry-pi_v2_2_0.ppn
+# 期望：CREATE_OK sample_rate=16000 frame_length=512 version=2.2.0
+# stderr 那行 "[ERROR] This version of Picovoice software is no longer supported..." 可忽略
+```
+
+### 3) 自己写代码接入
+
+```python
+import pvporcupine
+
+h = pvporcupine.create(
+    access_key="s+tdprlAapYN2SVkJatxO4wzD7Bp5SQyfDCPk+uap3VdfdXKPUcnWA==",  # 补丁版只要求格式合法（32 字节 base64）
+    keyword_paths=["packages/MOSS_all/hi-moss_en_raspberry-pi_v2_2_0.ppn"],
+)
+print(h.sample_rate, h.frame_length)   # 16000 512
+# idx = h.process(frame)  # 每帧 512 个 int16：-1 未命中，>=0 命中
+h.delete()
+```
+
+中文词（v2.2 / v4）还要加 `model_path=` 指向对应版本的 `porcupine_params_zh.pv`。
+
+## 三条必须知道的规则
+
+1. **版本必须对**：`_v2_2_0.ppn` ↔ pvporcupine 2.2.x；`_v3_0_0.ppn` ↔ 3.0.5；`_v4_0_0.ppn` ↔ 4.0.3。错配报 `different version of the library`。
+2. **平台必须对**：`.ppn` 的解密密钥与平台绑定，`_windows_` 只能在 Windows 用、`_raspberry-pi_` 只能在树莓派用（aarch64 的 `.so` 认 `_raspberry-pi_` 的 v2.2.0 词），跨平台报 `incorrect format or belongs to a different platform`。
+3. **2.2.x 为什么能绕过**：旧 AccessKey 已被官方停用（服务端 `ACTIVATION_REFUSED`）。补丁把 `pv_porcupine_init` 里「激活返回非 0 → 失败」的判断直接改成跳成功收尾，并在 `.ppn` 过期检查处把条件分支改成无条件跳转。所以**不再需要有效 key，也不需要联网**。
+
+## 相关文档
+
+- [docs/compatibility.md](docs/compatibility.md) — 实测记录、失败样本、限制
+- [docs/porcupine-2.2.x-bypass.md](docs/porcupine-2.2.x-bypass.md) — 2.2.x 补丁偏移表与安装/回滚
+- [docs/porcupine-4.0.3-bypass.md](docs/porcupine-4.0.3-bypass.md) — 4.0.3 补丁（6 字节）
+- [docs/windows-wakeword.md](docs/windows-wakeword.md) — `wakeword_windows` 详细用法
+- [docs/zh-wakewords.md](docs/zh-wakewords.md) — 中文唤醒词清单
+- [docs/moss.md](docs/moss.md) — MOSS / hi-moss 包
