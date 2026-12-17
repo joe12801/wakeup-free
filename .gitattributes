@@ -1,3 +1,12 @@
+# 文本文件统一用 LF，避免树莓派上 sh 脚本因 CRLF 无法执行
+* text=auto eol=lf
+*.sh  text eol=lf
+*.py  text eol=lf
+*.md  text eol=lf
+*.txt text eol=lf
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+
 # 二进制资产
 *.so binary
 *.dll binary
@@ -5,3 +14,4 @@
 *.pv binary
 *.wav binary
 *.zip binary
+*.png binary
