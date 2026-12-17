@@ -11,7 +11,7 @@
 
 - **Windows**：现在可以直接跑，真实语音已验证命中 → 用 `packages/wakeword_windows/`（绿色目录，不用 pip 装 pvporcupine）。
 - **aarch64 Linux / 树莓派 64 位（A53）**：`packages/porcupine_2.2.x_activation_bypass/`（pvporcupine 2.2.1 + 补丁 `.so`），真实语音已验证命中（Hi Moss）。
-- **中文唤醒词**：`.ppn` 收集在 `packages/zh_wakewords/`；v4 走 4.0.3 引擎，v2.2 走 2.2.1 引擎，v3 走 3.0.5 引擎（2026-12-18 已做 3.0.5 激活绕过：Windows + aarch64 a53）。全部词逐个实测结果见 [`docs/wakeword-test-report.md`](docs/wakeword-test-report.md)。
+- **中文唤醒词**：`.ppn` 收集在 `packages/zh_wakewords/`；v4 走 4.0.3 引擎，v2.2 走 2.2.1 引擎，v3 走 3.0.5 引擎（2026-12-18 已做 3.0.5 激活绕过：Windows + aarch64 a53）。全部词逐个实测结果见 [`docs/wakeword-test-report.md`](docs/wakeword-test-report.md)，一页汇报版见 [`docs/wakeword-test-report.html`](docs/wakeword-test-report.html)。
 - **32 位 ARM（LX06 等 armv7l，glibc 2.25）**：**暂不可用** —— 2.2.x 的 32 位库只有过期补丁、没有激活绕过，且依赖 `GLIBC_2.28`。
 
 ## 兼容性总表
@@ -47,6 +47,7 @@ wakeup-free/
 │  ├─ porcupine-3.0.5-bypass.md     # 3.0.5 激活绕过（Windows + aarch64 a53）
 │  ├─ porcupine-4.0.3-bypass.md     # 4.0.3 激活绕过
 │  ├─ wakeword-test-report.md       # ★ 全部唤醒词逐词实测报告（4 音色 + 负样本 + 交叉误触）
+│  ├─ wakeword-test-report.html     # ★ 一页汇报（A4 单页，可直接打印/分享）
 │  ├─ windows-wakeword.md           # Windows 绿色版 wakeword_windows 用法
 │  ├─ moss.md                       # hi-moss 包说明
 │  └─ zh-wakewords.md               # 中文 .ppn 清单
@@ -125,6 +126,7 @@ h.delete()
 - [docs/compatibility.md](docs/compatibility.md) — 实测记录、失败样本、限制
 - [docs/porcupine-2.2.x-bypass.md](docs/porcupine-2.2.x-bypass.md) — 2.2.x 补丁偏移表与安装/回滚
 - [docs/wakeword-test-report.md](docs/wakeword-test-report.md) — **全部唤醒词逐词实测报告（2026-12-18）**
+- [docs/wakeword-test-report.html](docs/wakeword-test-report.html) — **一页汇报（A4 单页 HTML，可直接打印或分享）**
 - [docs/porcupine-3.0.5-bypass.md](docs/porcupine-3.0.5-bypass.md) — 3.0.5 补丁（Windows 6 字节 / aarch64 4 字节）
 - [docs/porcupine-4.0.3-bypass.md](docs/porcupine-4.0.3-bypass.md) — 4.0.3 补丁（6 字节）
 - [docs/windows-wakeword.md](docs/windows-wakeword.md) — `wakeword_windows` 详细用法

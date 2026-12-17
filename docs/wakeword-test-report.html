@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>唤醒词可用性实测汇报 · wakeup-free</title>
+<style>
+  @page { size: A4 portrait; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #e8ecf1; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif;
+    color: #0f172a;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .page {
+    width: 210mm;
+    min-height: 297mm;
+    height: 297mm;
+    margin: 14px auto;
+    padding: 11mm 12mm 8mm;
+    background: #ffffff;
+    box-shadow: 0 8px 30px rgba(15, 23, 42, .18);
+    display: flex;
+    flex-direction: column;
+    font-size: 9.3pt;
+    line-height: 1.48;
+    overflow: hidden;
+  }
+  /* ---------- header ---------- */
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding-bottom: 3.6mm;
+    border-bottom: 2.2px solid #0f172a;
+  }
+  .overline {
+    font-size: 6.6pt;
+    letter-spacing: .22em;
+    color: #0d9488;
+    font-weight: 700;
+    text-transform: uppercase;
+    margin-bottom: 1mm;
+  }
+  h1 { margin: 0; font-size: 21.5pt; font-weight: 800; letter-spacing: .01em; }
+  .sub { margin-top: 1.4mm; color: #64748b; font-size: 8.6pt; }
+  .head-right { text-align: right; font-size: 7.6pt; color: #64748b; line-height: 1.6; }
+  .head-right b { color: #0f172a; }
+  .tag {
+    display: inline-block;
+    margin-top: 1.5mm;
+    padding: .5mm 2.2mm;
+    border: 1px solid #cbd5e1;
+    border-radius: 999px;
+    font-size: 6.8pt;
+    color: #334155;
+    background: #f8fafc;
+  }
+  /* ---------- KPI ---------- */
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 3mm;
+    margin-top: 4mm;
+  }
+  .kpi {
+    border: 1px solid #e2e8f0;
+    border-radius: 2.4mm;
+    padding: 3mm 3.2mm 2.8mm;
+    background: #f8fafc;
+    position: relative;
+  }
+  .kpi::before {
+    content: "";
+    position: absolute; left: 0; top: 3mm; bottom: 3mm;
+    width: 3px; border-radius: 3px; background: #0d9488;
+  }
+  .kpi.amber::before { background: #d97706; }
+  .kpi.ink::before { background: #0f172a; }
+  .kpi-num { font-size: 18.5pt; font-weight: 800; line-height: 1.1; letter-spacing: -.01em; }
+  .kpi-num small { font-size: 9.5pt; font-weight: 700; color: #64748b; }
+  .kpi-label { font-size: 8.1pt; color: #334155; font-weight: 700; margin-top: .8mm; }
+  .kpi-note { font-size: 7.1pt; color: #64748b; margin-top: .2mm; }
+  /* ---------- method strip ---------- */
+  .method {
+    margin-top: 3.6mm;
+    background: #0f172a;
+    color: #e2e8f0;
+    border-radius: 2mm;
+    padding: 2.1mm 3.4mm;
+    font-size: 7.7pt;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1mm 5mm;
+    align-items: center;
+  }
+  .method b { color: #5eead4; font-weight: 700; }
+  .method span { white-space: normal; }
+  /* ---------- sections ---------- */
+  .cols {
+    display: grid;
+    grid-template-columns: 1.32fr 1fr;
+    gap: 4.5mm;
+    margin-top: 4.2mm;
+  }
+  h2 {
+    margin: 0 0 1.7mm;
+    font-size: 10.1pt;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 1.6mm;
+  }
+  h2 .bar { width: 3px; height: 3.6mm; background: #0d9488; border-radius: 2px; display: inline-block; }
+  h2 em { font-style: normal; font-weight: 500; color: #64748b; font-size: 7.2pt; margin-left: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  td:last-child, th:last-child { padding-right: 0; }
+  th {
+    text-align: left;
+    font-size: 6.9pt;
+    color: #64748b;
+    font-weight: 700;
+    padding: 0 1.4mm 1.2mm;
+    border-bottom: 1.2px solid #0f172a;
+    white-space: nowrap;
+  }
+  td {
+    padding: 1.55mm 1.4mm;
+    border-bottom: 1px solid #e8edf2;
+    font-size: 8.7pt;
+    vertical-align: middle;
+  }
+  tr:last-child td { border-bottom: none; }
+  td.word { font-weight: 700; white-space: nowrap; }
+  td.time { color: #64748b; font-size: 7.5pt; white-space: nowrap; }
+  .eng {
+    display: inline-block;
+    padding: .2mm 1.6mm;
+    border-radius: 1mm;
+    font-size: 6.9pt;
+    font-weight: 700;
+    white-space: nowrap;
+    font-family: Consolas, "SFMono-Regular", Menlo, monospace;
+  }
+  .eng.v2 { background: #f1f5f9; color: #475569; }
+  .eng.v3 { background: #ccfbf1; color: #0f766e; }
+  .eng.v4 { background: #e0e7ff; color: #4338ca; }
+  .eng.na { background: #f1f5f9; color: #94a3b8; }
+  .hit {
+    display: inline-block;
+    min-width: 10.5mm;
+    text-align: center;
+    padding: .25mm 1.4mm;
+    border-radius: 999px;
+    font-size: 7.4pt;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .hit.ok { background: #dcfce7; color: #166534; }
+  .hit.mid { background: #fef3c7; color: #92400e; }
+  .hit.bad { background: #f1f5f9; color: #64748b; }
+  .subhit { color: #64748b; font-size: 6.9pt; margin-left: 1mm; white-space: nowrap; }
+  /* ---------- boxes ---------- */
+  .box {
+    border: 1px solid #e2e8f0;
+    border-radius: 2.2mm;
+    padding: 2.7mm 3.2mm;
+    background: #fff;
+  }
+  .box + .box { margin-top: 3mm; }
+  .box.tint { background: #f8fafc; }
+  .box-title { font-size: 7.6pt; font-weight: 800; color: #0f172a; margin-bottom: 1mm; display: flex; justify-content: space-between; }
+  .box-title span { color: #0d9488; font-family: Consolas, monospace; font-weight: 700; }
+  .words { font-size: 7.4pt; color: #334155; line-height: 1.65; }
+  .words b { color: #0f172a; font-weight: 600; }
+  .words .sep { color: #cbd5e1; margin: 0 .6mm; }
+  .stat-row { display: flex; align-items: baseline; gap: 2.2mm; margin-top: 1mm; }
+  .stat-row .big { font-size: 14pt; font-weight: 800; color: #166534; line-height: 1; }
+  .stat-row .desc { font-size: 7.9pt; color: #334155; }
+  /* ---------- conclusion ---------- */
+  .concl { margin-top: 4.2mm; }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 3mm;
+  }
+  .card {
+    border: 1px solid #e2e8f0;
+    border-left: 3px solid #0d9488;
+    border-radius: 0 2mm 2mm 0;
+    padding: 2.5mm 3.2mm;
+    background: #fbfdfd;
+  }
+  .card.warn { border-left-color: #d97706; background: #fffdf8; }
+  .card.dark { border-left-color: #0f172a; background: #f8fafc; }
+  .card h3 { margin: 0 0 1mm; font-size: 8.6pt; font-weight: 800; }
+  .card p { margin: 0; font-size: 8pt; color: #334155; line-height: 1.55; }
+  .card code {
+    font-family: Consolas, "SFMono-Regular", Menlo, monospace;
+    font-size: 7pt;
+    background: #eef2f6;
+    padding: 0 .8mm;
+    border-radius: .8mm;
+    color: #0f172a;
+  }
+  /* ---------- footer ---------- */
+  .foot {
+    margin-top: auto;
+    padding-top: 2.4mm;
+    border-top: 1px solid #cbd5e1;
+    display: flex;
+    justify-content: space-between;
+    font-size: 7.1pt;
+    color: #64748b;
+  }
+  .foot b { color: #0f172a; }
+  @media print {
+    html, body { background: #fff; }
+    .page { margin: 0; box-shadow: none; }
+  }
+  @media screen and (max-width: 860px) {
+    .page { width: 100%; height: auto; min-height: auto; overflow: visible; }
+    .kpis { grid-template-columns: repeat(2, 1fr); }
+    .cols { grid-template-columns: 1fr; }
+    .method { flex-wrap: wrap; gap: 1mm 4mm; }
+    .method span { white-space: normal; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ===== Header ===== -->
+  <div class="head">
+    <div>
+      <div class="overline">Porcupine Wake-Word Test Report</div>
+      <h1>唤醒词可用性实测汇报</h1>
+      <div class="sub">wakeup-free · 全部自有 .ppn 唤醒词 + 三个引擎内置英文词 · 真实语音（TTS 4 音色）逐词验证</div>
+    </div>
+    <div class="head-right">
+      <div>测试日期 <b>2026-12-18</b></div>
+      <div>Windows x64 · 192.168.2.206 aarch64</div>
+      <div class="tag">github.com/joe12801/wakeup-free</div>
+    </div>
+  </div>
+
+  <!-- ===== KPI ===== -->
+  <div class="kpis">
+    <div class="kpi">
+      <div class="kpi-num">15<small> / 16</small></div>
+      <div class="kpi-label">自有 .ppn 已验证可用</div>
+      <div class="kpi-note">派蒙派蒙（linux x86_64）未测</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-num">48<small> / 48</small></div>
+      <div class="kpi-label">内置英文词全中</div>
+      <div class="kpi-note">3 引擎 × 16 词 × 4 音色，全部 4/4</div>
+    </div>
+    <div class="kpi ink">
+      <div class="kpi-num">3<small> 个版本</small></div>
+      <div class="kpi-label">离线引擎可用</div>
+      <div class="kpi-note">2.2.1 / 3.0.5 补丁 / 4.0.3</div>
+    </div>
+    <div class="kpi amber">
+      <div class="kpi-num">0<small> 误触</small></div>
+      <div class="kpi-label">负样本 + 交叉互听</div>
+      <div class="kpi-note">62 条负样本 · 384 条交叉互听</div>
+    </div>
+  </div>
+
+  <!-- ===== Method ===== -->
+  <div class="method">
+    <span><b>样本</b> edge-tts 每词 4 音色（中 Xiaoxiao / Xiaoyi / Yunxi / Yunyang，英 Aria / Jenny / Guy / Christopher），16 kHz 单声道 WAV</span>
+    <span><b>判定</b> 32 ms/帧，任意帧 ≥ 0 记命中，灵敏度默认 0.5</span>
+  </div>
+
+  <!-- ===== Tables ===== -->
+  <div class="cols">
+    <div>
+      <h2><span class="bar"></span>Windows x64 · 本机离线引擎<em>灵敏度 0.5</em></h2>
+      <table>
+        <thead>
+          <tr><th>唤醒词</th><th>引擎</th><th>命中</th><th>首次命中</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="word">小七</td><td><span class="eng v2">2.2.1</span></td><td><span class="hit ok">4/4</span></td><td class="time">1.15–1.44 s</td></tr>
+          <tr><td class="word">andrew</td><td><span class="eng v2">2.2.1</span></td><td><span class="hit mid">3/4</span><span class="subhit">Xiaoyi ✗</span></td><td class="time">—</td></tr>
+          <tr><td class="word">hey google</td><td><span class="eng v2">2.2.1</span></td><td><span class="hit ok">4/4</span></td><td class="time">1.31–1.41 s</td></tr>
+          <tr><td class="word">你好北北</td><td><span class="eng v3">3.0.5 补丁</span></td><td><span class="hit ok">4/4</span></td><td class="time">1.41–1.57 s</td></tr>
+          <tr><td class="word">助手</td><td><span class="eng v3">3.0.5 补丁</span></td><td><span class="hit mid">3/4</span><span class="subhit">Xiaoyi ✗</span></td><td class="time">—</td></tr>
+          <tr><td class="word">小华佗</td><td><span class="eng v3">3.0.5 补丁</span></td><td><span class="hit ok">4/4</span></td><td class="time">1.31–1.41 s</td></tr>
+          <tr><td class="word">你好豆包</td><td><span class="eng v4">4.0.3</span></td><td><span class="hit ok">4/4</span></td><td class="time">1.44–1.66 s</td></tr>
+          <tr><td class="word">再见吧</td><td><span class="eng v4">4.0.3</span></td><td><span class="hit ok">4/4</span></td><td class="time">1.31–1.44 s</td></tr>
+          <tr><td class="word">早中晚</td><td><span class="eng v4">4.0.3</span></td><td><span class="hit ok">4/4</span></td><td class="time">1.38–1.54 s</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div>
+      <h2><span class="bar"></span>树莓派 aarch64 · 206 真机<em>灵敏度 0.5</em></h2>
+      <table>
+        <thead>
+          <tr><th>唤醒词</th><th>引擎</th><th>命中</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="word">Hi Moss</td><td><span class="eng v2">2.2.1 补丁</span></td><td><span class="hit ok">4/4</span></td></tr>
+          <tr><td class="word">派蒙</td><td><span class="eng v3">3.0.5 补丁</span></td><td><span class="hit ok">4/4</span></td></tr>
+          <tr><td class="word">魔镜</td><td><span class="eng v3">3.0.5 补丁</span></td><td><span class="hit ok">4/4</span></td></tr>
+          <tr><td class="word">蛋卷</td><td><span class="eng v3">3.0.5 补丁</span></td><td><span class="hit mid">2/4</span><span class="subhit">男声</span></td></tr>
+          <tr><td class="word">可莉可莉</td><td><span class="eng v3">3.0.5 补丁</span></td><td><span class="hit mid">1/4→4/4</span><span class="subhit">@0.7</span></td></tr>
+          <tr><td class="word">派蒙派蒙</td><td><span class="eng na">linux x86_64</span></td><td><span class="hit bad">未测</span></td></tr>
+        </tbody>
+      </table>
+      <div class="box tint" style="margin-top:2.4mm;padding:2mm 2.6mm;">
+        <div class="box-title" style="margin-bottom:.4mm;">平台说明 <span>a53 · CPU 0xd03</span></div>
+        <div style="font-size:7.2pt;color:#475569;line-height:1.55;">
+          派蒙派蒙为 <b>Linux x86_64</b> 平台文件，aarch64 库拒载（<i>different platform</i>）；本机无 x86_64 Linux 环境（WSL 被策略禁用），故未验证。
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Builtins & robustness ===== -->
+  <div class="cols" style="margin-top:2.8mm;grid-template-columns:1.32fr 1fr;">
+    <div class="box">
+      <div class="box-title">引擎内置 16 个英文唤醒词 <span>2.2.1 · 3.0.5 · 4.0.3 全部 4/4</span></div>
+      <div class="words">
+        <b>alexa</b><span class="sep">·</span><b>americano</b><span class="sep">·</span><b>blueberry</b><span class="sep">·</span><b>bumblebee</b><span class="sep">·</span><b>computer</b><span class="sep">·</span><b>grapefruit</b><span class="sep">·</span><b>grasshopper</b><span class="sep">·</span><b>hey barista</b><span class="sep">·</span><b>hey google</b><span class="sep">·</span><b>hey siri</b><span class="sep">·</span><b>jarvis</b><span class="sep">·</span><b>ok google</b><span class="sep">·</span><b>pico clock</b><span class="sep">·</span><b>picovoice</b><span class="sep">·</span><b>porcupine</b><span class="sep">·</span><b>terminator</b>
+      </div>
+    </div>
+    <div class="box">
+      <div class="box-title">负样本与交叉误触 <span>全部 0 命中</span></div>
+      <div class="stat-row"><span class="big">0</span><span class="desc"><b>负样本误触</b>：每个词喂 1 条无关长句，共 62 条</span></div>
+      <div class="stat-row"><span class="big">0</span><span class="desc"><b>交叉误触</b>：8 个中文词两两互听，共 384 条</span></div>
+    </div>
+  </div>
+
+  <!-- ===== Conclusion ===== -->
+  <div class="concl">
+    <h2><span class="bar"></span>结论与建议</h2>
+    <div class="cards">
+      <div class="card">
+        <h3>已测唤醒词全部可用</h3>
+        <p>15 个已测 .ppn（Windows 10 文件 / 9 词 + aarch64 5 文件）与 3 引擎内置 16 英文词全部通过；v3 中文词因本轮 <b>3.0.5 激活绕过</b>首次可跑。</p>
+      </div>
+      <div class="card warn">
+        <h3>灵敏度建议</h3>
+        <p><code>可莉可莉</code> 用 <b>0.7</b>（1/4 → 4/4）；<code>蛋卷</code> 男声更稳（2/4，0.3/0.7 不变）；<code>andrew</code> / <code>助手</code> 仅 Xiaoyi 音色未中，默认 0.5 可用。</p>
+      </div>
+      <div class="card">
+        <h3>本轮新增交付</h3>
+        <p><code>porcupine_3.0.5_windows_bypass</code>（6 字节补丁）与 <code>porcupine_3.0.5_raspberry-pi-aarch64_bypass</code>（4 字节补丁），均含一键安装脚本与冒烟测试。</p>
+      </div>
+      <div class="card dark">
+        <h3>限制与后续</h3>
+        <p>仅测 TTS 合成音，真人 / 远场 / 底噪待真机复测；<b>32 位 ARM（LX06，glibc 2.25）</b>仍不可用；<code>派蒙派蒙</code> 需 Linux x86_64 补测。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Footer ===== -->
+  <div class="foot">
+    <div><b>wakeup-free</b> · github.com/joe12801/wakeup-free · 明细见 <b>docs/wakeword-test-report.md</b></div>
+    <div>离线测试 · 不联网 · 无需有效 AccessKey · 2026-12-18</div>
+  </div>
+
+</div>
+</body>
+</html>
