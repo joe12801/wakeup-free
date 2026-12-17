@@ -2,8 +2,8 @@
 
 所有结果均为 2026-12-18 实测。测试环境：
 
-- **测试机 A**：Windows 本机，Python 3.10，pvporcupine 2.2.1 / 4.0.3
-- **测试机 B**：`192.168.2.206`（Armbian，aarch64，CPU part `0xd03` → cortex-a53-aarch64，glibc 2.35），pvporcupine 2.2.1
+- **测试机 A**：Windows 本机，Python 3.10，pvporcupine 2.2.1 / 4.0.3（绿色引擎 4.0.3 另有 3.0.5）
+- **测试机 B**：`192.168.2.206`（Armbian，aarch64，CPU part `0xd03` → cortex-a53-aarch64，glibc 2.35），pvporcupine 2.2.1 / 3.0.5 / 4.0.3
 - **对照设备**：LX06 小爱音箱 Pro（armv7l 32 位，glibc 2.25）→ 目前跑不了 2.2.x 补丁库
 
 ## 1. 总表
@@ -15,7 +15,10 @@
 | `porcupine_2.2.x_activation_bypass` | 2.2.1 | Linux aarch64 `cortex-a53-aarch64` | 过期 + 激活绕过 | ✅ 206 真机：Hi Moss 5 种音色全命中 |
 | `porcupine_2.2.x_activation_bypass` | 2.2.1 | Linux aarch64 `cortex-a72-aarch64` | 过期 + 激活绕过 | ⚠️ 仅静态核对，未上真机 |
 | `porcupine_2.2.x_activation_bypass` | 2.2.1 | Windows x64（2.2.1 DLL） | 过期 + 激活绕过 | ✅ create / process(静音) / delete 通过；真实语音见 `wakeword_windows` |
-| `porcupine_4.0.3_windows_bypass` | 4.0.3 | Windows x64 | 激活绕过 | ✅ create / process 20 帧 / delete 通过 |
+| `porcupine_4.0.3_windows_bypass` | 4.0.3 | Windows x64 | 激活绕过（6 字节） | ✅ create / process 20 帧 / delete 通过；官方 48 词加载 48/48、42 词全音色命中 |
+| `porcupine_4.0.3_raspberry-pi-aarch64_bypass` | 4.0.3 | Linux aarch64 · cortex-a53-aarch64 | 激活绕过（新增，4 字节） | ✅ 新增（206 实机）：官方 v4 树莓派 20 词（en 16 + zh 4）全部 4/4、负样本 0 |
+| `official_ppn_2026-12-18`（Windows 48 词） | 4.0.3 | Windows x64 | 配 4.0.3 Windows 绕过库 | ✅ 48/48 加载；42 词全音色命中，6 词部分命中，总 166/175 音色；负样本 0 |
+| `official_ppn_2026-12-18`（树莓派 20 词） | 4.0.3 | Linux aarch64 · cortex-a53-aarch64 | 配 4.0.3 aarch64 绕过库 | ✅ 20/20 全 4/4；负样本 0 |
 | `MOSS_all` aarch64 | 2.2.1 | Linux aarch64 | 与 bypass 包同一文件（sha256 相同） | ✅ 同 a53 实测 |
 | `MOSS_all` 32 位 ARM（arm11 / a53 / a7 / a72） | 2.2.x | 32 位 ARM | ❌ 只有过期补丁 | ❌ 激活仍被拒；且需 GLIBC_2.28，LX06 只有 2.25 |
 | `zh_wakewords` v4 | 4.0.3 | Windows x64 | 需配合 4.0.3 绕过库 | ✅ 可用（已实测「你好豆包」） |
@@ -52,6 +55,16 @@
 - 206 aarch64：Hi Moss 4/4；派蒙 4/4、魔镜 4/4、蛋卷 2/4、可莉可莉 1/4（0.7 灵敏度 4/4），负样本 0 误触。
 - 未测：`派蒙派蒙_zh_linux_v3_0_0.ppn`（linux x86_64 平台，无对应机器/补丁库）。
 
+### 2.4 官方 v4 多语言合集（2026-12-18，详见 [official-ppn.md](official-ppn.md)）
+
+- **Windows（本机 4.0.3 引擎）**：48 个官方 v4 词（en 16 / zh 4 / de 5 / es 4 / fr 5 / it 4 / ja 3 / ko 3 / pt 4）全部加载成功（48/48）；
+  用 edge-tts 按 9 种语言各 2–4 音色合成样本（共 175 条）测：**42 词全音色命中**，总命中 166/175（94.9%），负样本 0 误触，首次命中 1.09–1.75s（含 300ms 前导静音）。
+  - 中文 4 词（你好 / 咖啡 / 水饺 / 豪猪）与英文 16 词全部 4/4。
+  - 6 个部分命中词（灵敏度 0.5）：`de/himbeere 3/4`（缺 Jonas）、`fr/mon chouchou 3/4`（缺 Sylvie）、`ja/りんご 1/2`（仅 Nanami）、`ko/코뿔소 2/3`（缺 InJoon）、`pt/abacaxi 2/4`（pt-BR 两名）、`pt/fenômeno 1/4`（仅 Antonio）。
+  - 灵敏度 0.7 复测：仅 `pt/fenômeno` 由 1/4 → 2/4（+ Francisca），其余 5 个不变；负样本仍 0。
+- **206 aarch64 a53（4.0.3 + 新补丁 `.so`）**：树莓派 20 词（en 16 + zh 4）全部 `4/4`、负样本 0 误触、首次命中 1.14–1.49s。
+- 没测：意大利语 2 音色、日语 2、韩语 3（该语言 edge-tts 可选音色本就少）；没有做多语言之间的交叉互听；a72/a76 未测。
+
 ## 3. 已知限制
 
 1. **只测了合成语音**（TTS 念出唤醒词），真人麦克风在距离/噪声下的灵敏度、误唤醒率未系统测试。
@@ -61,6 +74,9 @@
 5. **32 位 ARM 暂未做激活绕过**：arm11 / cortex-a53 / cortex-a7 / cortex-a72 四个库仅含过期补丁；且这些旧库依赖 `GLIBC_2.28`（`mkdir@GLIBC_2.28`），LX06（glibc 2.25）无法加载。
 6. **`MOSS_all` 里的旧 AccessKey 已被停用**；补丁版对 key 的要求只剩格式合法（32 字节 base64）。
 7. `pi_activation_draft/` 里的草稿库未收录（已被 `porcupine_2.2.x_activation_bypass` 取代）。
+8. **4.0.3 aarch64 补丁只做了 `cortex-a53-aarch64`**（树莓派 3B/3B+/Zero 2 W / 206）；`cortex-a72`（`8736d6be…`）与 `cortex-a76`（`36bed63a…`）是不同二进制，未做、未测。4.0.3 的 Windows 版与 a53 版需要 `requests` 模块存在（或占位模块）。
+9. **官方 6 个部分命中词**看起来是音色/方言差异（pt-PT 打不中 pt-BR 训练的 `abacaxi` / `fenômeno` 等），不是模型故障；需要目标场景时请用真人录音复测。
+10. 官方合集里的「小爱同学 / 天猫精灵 / 你好小智」并不存在，需要自己在 Picovoice Console 训练。
 
 ## 4. 复现命令
 
@@ -78,6 +94,16 @@ python tools/test_wav.py --engine packages/wakeword_windows/engines/4.0.3 \
        --ppn packages/wakeword_windows/ppn/nihaodoubao_zh_windows_v4_0_0.ppn \
        --model packages/wakeword_windows/ppn/porcupine_params_zh_v4.pv \
        --wav packages/wakeword_windows/tts_wakewords/doubao.wav     # → hits=[(1.34, 0)]
+
+# 官方 v4 合集：Windows 48 词加载 + 15 条自带 wav（约 2.5 分钟）
+cd packages/official_ppn_2026-12-18
+python test_ppn.py
+python test_ppn.py --wav
+
+# 树莓派 / aarch64：4.0.3 冒烟（先 pip3 install pvporcupine==4.0.3 + sh apply_pi403.sh）
+python3 packages/porcupine_4.0.3_raspberry-pi-aarch64_bypass/test_smoke.py \
+        packages/official_ppn_2026-12-18/raspberry-pi/zh/你好_raspberry-pi.ppn \
+        packages/official_ppn_2026-12-18/params/porcupine_params_zh.pv
 
 # Windows 绿色版（不依赖已安装的 pvporcupine）
 cd packages/wakeword_windows

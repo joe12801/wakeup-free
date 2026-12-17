@@ -16,6 +16,18 @@
 | 早中晚_zh_windows_v4_0_0.ppn | 早中晚 | 15,648 |
 | porcupine_params_zh.pv | 中文参数（头 `porcupine4.0.0`） | 986,339 |
 
+### 官方 v4 中文词（收藏在 `packages/official_ppn_2026-12-18/`，✅ 已实测）
+
+| 唤醒词 | Windows（`windows/zh/`） | 树莓派（`raspberry-pi/zh/`） | 实测（4 音色，灵敏度 0.5） |
+|---|---|---|---|
+| 你好 | 你好_windows.ppn | 你好_raspberry-pi.ppn | Windows 4/4；树莓派 4/4 |
+| 咖啡 | 咖啡_windows.ppn | 咖啡_raspberry-pi.ppn | Windows 4/4；树莓派 4/4 |
+| 水饺 | 水饺_windows.ppn | 水饺_raspberry-pi.ppn | Windows 4/4；树莓派 4/4 |
+| 豪猪 | 豪猪_windows.ppn | 豪猪_raspberry-pi.ppn | Windows 4/4；树莓派 4/4 |
+
+中文参数：`official_ppn_2026-12-18/params/porcupine_params_zh.pv`（v4）。Windows 用 4.0.3 绕过库；
+树莓派 aarch64 a53 用新增的 `porcupine_4.0.3_raspberry-pi-aarch64_bypass/`。全部 48 + 20 个官方多语言词结果见 [`official-ppn.md`](official-ppn.md)。
+
 ### v3_windows/ — pvporcupine 3.0.5（✅ 配 3.0.5 补丁库：`porcupine_3.0.5_windows_bypass/` / `wakeword_windows/engines/3.0.5/`）
 
 | 文件 | 唤醒词 | 大小 |
@@ -48,7 +60,7 @@
 
 | 版本 | 需要的 SDK | 现状 |
 |---|---|---|
-| v4 | 4.0.3 | ✅ 可用：Windows + `packages/porcupine_4.0.3_windows_bypass/`（或直接 `wakeword_windows` 的 `doubao` / `zaijianba` / `zaozhongwan` 预设，已实测命中） |
+| v4 | 4.0.3 | ✅ 可用：Windows + `packages/porcupine_4.0.3_windows_bypass/`（或直接 `wakeword_windows` 的 `doubao` / `zaijianba` / `zaozhongwan` 预设）；**树莓派 aarch64 a53** + `packages/porcupine_4.0.3_raspberry-pi-aarch64_bypass/`（2026-12-18 新增）。官方中文 4 词（你好 / 咖啡 / 水饺 / 豪猪）Windows 与树莓派均 4/4 命中 |
 | v2.2 | 2.2.1 | ✅ 可用：Windows + 2.2.1 绕过库（`wakeword_windows` 的 `xiaoqi` / `andrew` 预设已实测命中） |
 | v3 | 3.0.5 | ✅ 可用（2026-12-18 新增 3.0.5 补丁）：Windows x64 用 `porcupine_3.0.5_windows_bypass/`（或 `wakeword_windows` 的 `xiaohuatuo` / `zhushou` / `beibei` 预设）；树莓派 aarch64 a53 用 `porcupine_3.0.5_raspberry-pi-aarch64_bypass/`（可莉可莉 / 派蒙 / 蛋卷 / 魔镜 实测命中）。<br>⚠️ `派蒙派蒙_zh_linux_v3_0_0.ppn` 是 linux x86_64 平台，未做补丁、未测 |
 
