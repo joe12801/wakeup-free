@@ -61,10 +61,15 @@
 python3 packages/porcupine_2.2.x_activation_bypass/test_smoke.py \
         packages/MOSS_all/hi-moss_en_raspberry-pi_v2_2_0.ppn
 
-# 任意平台：用已安装的 pvporcupine 测 wav 是否命中
-python tools/test_wav.py --ppn packages/wakeword_windows/ppn/xiaoqi_zh_windows_v2_2_0.ppn \
+# 任意平台：用自带绿色引擎测 wav 是否命中（不依赖 pip 安装 pvporcupine）
+python tools/test_wav.py --engine packages/wakeword_windows/engines/2.2.1 \
+       --ppn packages/wakeword_windows/ppn/xiaoqi_zh_windows_v2_2_0.ppn \
        --model packages/wakeword_windows/ppn/porcupine_params_zh_v2_2.pv \
-       --wav packages/wakeword_windows/tts_wakewords/xiaoqi.wav
+       --wav packages/wakeword_windows/tts_wakewords/xiaoqi.wav     # → hits=[(0.83, 0)]
+python tools/test_wav.py --engine packages/wakeword_windows/engines/4.0.3 \
+       --ppn packages/wakeword_windows/ppn/nihaodoubao_zh_windows_v4_0_0.ppn \
+       --model packages/wakeword_windows/ppn/porcupine_params_zh_v4.pv \
+       --wav packages/wakeword_windows/tts_wakewords/doubao.wav     # → hits=[(1.34, 0)]
 
 # Windows 绿色版（不依赖已安装的 pvporcupine）
 cd packages/wakeword_windows

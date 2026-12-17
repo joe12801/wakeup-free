@@ -80,7 +80,6 @@ python wakeword_win.py doubao    --wav tts_wakewords/doubao.wav
 
 ```bash
 pip3 install pvporcupine==2.2.1
-unzip packages/porcupine_2.2.x_activation_bypass.zip ...   # 或直接拷目录
 cd packages/porcupine_2.2.x_activation_bypass
 sh apply_pi.sh                                             # 自动识别 CPU part，备份后替换 .so
 python3 test_smoke.py ../MOSS_all/hi-moss_en_raspberry-pi_v2_2_0.ppn
