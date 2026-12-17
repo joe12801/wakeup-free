@@ -19,7 +19,9 @@
 | `MOSS_all` aarch64 | 2.2.1 | Linux aarch64 | 与 bypass 包同一文件（sha256 相同） | ✅ 同 a53 实测 |
 | `MOSS_all` 32 位 ARM（arm11 / a53 / a7 / a72） | 2.2.x | 32 位 ARM | ❌ 只有过期补丁 | ❌ 激活仍被拒；且需 GLIBC_2.28，LX06 只有 2.25 |
 | `zh_wakewords` v4 | 4.0.3 | Windows x64 | 需配合 4.0.3 绕过库 | ✅ 可用（已实测「你好豆包」） |
-| `zh_wakewords` v3 | 3.0.5 | Windows / raspberry-pi | 无绕过 | ❌ 激活被拒（`00000136`）；文件本身没问题，需新 AccessKey |
+| `porcupine_3.0.5_windows_bypass` | pvporcupine 3.0.5 | Windows x64 | 激活绕过（6 字节） | ✅ 新增：小华佗 4/4、你好北北 4/4、助手 3/4；内置 16 英文词 4/4 |
+| `porcupine_3.0.5_raspberry-pi-aarch64_bypass` | pvporcupine 3.0.5 | Linux aarch64 · cortex-a53-aarch64 | 激活绕过（4 字节） | ✅ 新增（206 实机）：派蒙 4/4、魔镜 4/4、蛋卷 2/4、可莉可莉 1/4（0.7 灵敏度 4/4） |
+| `zh_wakewords` v3 | pvporcupine 3.0.5 | Windows / 树莓派 aarch64 | 需配合上面两个 3.0.5 补丁库 | ✅ 可用；linux x86_64 的 `派蒙派蒙` 未做补丁/未测 |
 | `zh_wakewords` v2.2 | 2.2.1 | Windows | 配 2.2.1 绕过库 | ✅ 可用（已实测「小七」xiaoqi） |
 | `legacy/porcupine_2.2.x_raspberry-pi_patched` | 2.2.x | 树莓派 | 仅过期（4 字节 `beq→b`） | ❌ 被服务端激活拒绝 |
 | `legacy/porcupine_2.2.x_windows_patched` | 2.2.x | Windows | 仅过期（6 字节 `je→jmp`） | ❌ 同上，已被 activation_bypass 取代 |
@@ -44,11 +46,17 @@
 - 负样本：4.97s 普通英文句子 → `hits=[]`；1 秒静音 → `hits=[]`。
 - 静音帧 `process([0]*512)` = `-1`；`delete()` OK。
 
+### 2.3 2026-12-18 全量逐词复测（详见 [wakeword-test-report.md](wakeword-test-report.md)）
+
+- Windows：9 个 `.ppn`（小七 4/4、andrew 3/4、hey google 4/4、你好北北 4/4、助手 3/4、小华佗 4/4、你好豆包 4/4、再见吧 4/4、早中晚 4/4）+ 3 个引擎各 16 个内置英文词（全 4/4），负样本 0 误触，中文词交叉互听 0 误触。
+- 206 aarch64：Hi Moss 4/4；派蒙 4/4、魔镜 4/4、蛋卷 2/4、可莉可莉 1/4（0.7 灵敏度 4/4），负样本 0 误触。
+- 未测：`派蒙派蒙_zh_linux_v3_0_0.ppn`（linux x86_64 平台，无对应机器/补丁库）。
+
 ## 3. 已知限制
 
 1. **只测了合成语音**（TTS 念出唤醒词），真人麦克风在距离/噪声下的灵敏度、误唤醒率未系统测试。
 2. **跨平台 `.ppn` 不可混用**：Windows 库解不开树莓派 `.ppn`，反之亦然（`incorrect format or belongs to a different platform`）。
-3. **版本不可混用**：4.0.3 不认 v2.2.0 的 `.ppn`（`File is '2.2.0' while library is '4.0.0'`）；v3 词需 3.0.5（目前无绕过库）。
+3. **版本不可混用**：4.0.3 不认 v2.2.0 的 `.ppn`（`File is '2.2.0' while library is '4.0.0'`）；v3 词需 3.0.5（2026-12-18 已补：Windows x64 与 aarch64 a53 两个 3.0.5 补丁库）。
 4. **2.2.x create 时的 stderr 噪音**：会打印 `[ERROR] This version of Picovoice software is no longer supported. Please upgrade to continue using.`，这是激活失败日志，但补丁已忽略返回值，不影响创建成功。
 5. **32 位 ARM 暂未做激活绕过**：arm11 / cortex-a53 / cortex-a7 / cortex-a72 四个库仅含过期补丁；且这些旧库依赖 `GLIBC_2.28`（`mkdir@GLIBC_2.28`），LX06（glibc 2.25）无法加载。
 6. **`MOSS_all` 里的旧 AccessKey 已被停用**；补丁版对 key 的要求只剩格式合法（32 字节 base64）。

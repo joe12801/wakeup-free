@@ -1,7 +1,7 @@
 # Windows 唤醒词（Porcupine 本地补丁版）· 2026-12-18
 
 > 在 Windows 上直接跑唤醒词：**不用装 pvporcupine，不用 pip 任何东西（接麦只需 pyaudio）**。
-> 引擎是之前打好的补丁版（激活已绕过）：2.2.1 与 4.0.3 各带一份，存在 `engines/` 里。
+> 引擎是打好的补丁版（激活已绕过）：2.2.1、3.0.5、4.0.3 各带一份，存在 `engines/` 里。
 
 ## 包里有什么
 
@@ -14,8 +14,10 @@ ppn/
     nihaodoubao_zh_windows_v4_0_0.ppn   你好豆包（中文 v4）
     porcupine_params_zh_v2_2.pv         中文参数（2.2）
     porcupine_params_zh_v4.pv           中文参数（4.x）
-engines/2.2.1/pvporcupine/   2.2.1 引擎（激活绕过 DLL，仅保留 Windows 所需）
+engines/2.2.1/pvporcupine/   2.2.1 引擎（激活绕过 DLL，仅保留 Windows 所需；v2.2 词用）
+engines/3.0.5/pvporcupine/   3.0.5 引擎（激活绕过 DLL；v3 词必须用它）
 engines/4.0.3/pvporcupine/   4.0.3 引擎（激活绕过 DLL；v4 词必须用它）
+（v3/v4 中文 ppn 和 zh 参数在 ../../zh_wakewords/ 下，预设里已按相对路径接好）
 tts_wakewords/                测试样本（系统 TTS 合成的 16k wav）
 ```
 
@@ -29,6 +31,10 @@ py -m pip install pyaudio
 python wakeword_win.py                  # 默认 xiaoqi（小七）
 python wakeword_win.py heygoogle        # hey google
 python wakeword_win.py doubao           # 你好豆包（4.0.3 引擎）
+python wakeword_win.py xiaohuatuo       # 小华佗（3.0.5 引擎）
+python wakeword_win.py beibei           # 你好北北（3.0.5 引擎）
+python wakeword_win.py andrew           # andrew（2.2.1 引擎）
+python wakeword_win.py zaijianba        # 再见吧（4.0.3 引擎）
 python wakeword_win.py porcupine        # 内置 porcupine
 ```
 
@@ -53,6 +59,7 @@ wav 模式：命中 → 返回码 0，无命中 → 返回码 2。
 
 - Windows 的 v2.2.0 `.ppn`（英文不用 model；中文加 `--model ppn/porcupine_params_zh_v2_2.pv`）：
   `python wakeword_win.py --ppn D:\xxx\xiaoqi_zh_windows_v2_2_0.ppn --model ppn\porcupine_params_zh_v2_2.pv --engine 2.2.1`
+- v3 的 `.ppn` 必须走 3.0.5：`--engine 3.0.5 --ppn X.ppn --model ..\..\zh_wakewords\v3_windows\porcupine_params_zh.pv`
 - v4 的 `.ppn` 必须走 4.0.3：`--engine 4.0.3 --ppn X.ppn --model ppn\porcupine_params_zh_v4.pv`
 - 只能用 **windows** 平台的 ppn（树莓派的 .ppn 解不开，会报 incorrect format）。
 

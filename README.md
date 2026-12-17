@@ -11,24 +11,27 @@
 
 - **Windows**：现在可以直接跑，真实语音已验证命中 → 用 `packages/wakeword_windows/`（绿色目录，不用 pip 装 pvporcupine）。
 - **aarch64 Linux / 树莓派 64 位（A53）**：`packages/porcupine_2.2.x_activation_bypass/`（pvporcupine 2.2.1 + 补丁 `.so`），真实语音已验证命中（Hi Moss）。
-- **中文唤醒词**：`.ppn` 收集在 `packages/zh_wakewords/`；v4 走 4.0.3 引擎，v2.2 走 2.2.1 引擎，v3 暂无绕过。
+- **中文唤醒词**：`.ppn` 收集在 `packages/zh_wakewords/`；v4 走 4.0.3 引擎，v2.2 走 2.2.1 引擎，v3 走 3.0.5 引擎（2026-12-18 已做 3.0.5 激活绕过：Windows + aarch64 a53）。全部词逐个实测结果见 [`docs/wakeword-test-report.md`](docs/wakeword-test-report.md)。
 - **32 位 ARM（LX06 等 armv7l，glibc 2.25）**：**暂不可用** —— 2.2.x 的 32 位库只有过期补丁、没有激活绕过，且依赖 `GLIBC_2.28`。
 
 ## 兼容性总表
 
 | 包 | SDK | 平台 / 架构 | 补丁 | 状态 |
 |---|---|---|---|---|
-| `wakeword_windows` | pvporcupine 2.2.1 | Windows x64 | 过期 + 激活绕过 | ✅ **真实语音命中**（xiaoqi、hey google、porcupine） |
-| `wakeword_windows`（4.0.3 引擎） | pvporcupine 4.0.3 | Windows x64 | 激活绕过 | ✅ **真实语音命中**（你好豆包 v4） |
+| `wakeword_windows` | pvporcupine 2.2.1 | Windows x64 | 过期 + 激活绕过 | ✅ **真实语音命中**（小七 / andrew / hey google / 内置 16 英文词） |
+| `wakeword_windows`（3.0.5 引擎） | pvporcupine 3.0.5 | Windows x64 | 激活绕过（新增） | ✅ **真实语音命中**（小华佗 / 你好北北 / 助手 + 内置 16 英文词） |
+| `wakeword_windows`（4.0.3 引擎） | pvporcupine 4.0.3 | Windows x64 | 激活绕过 | ✅ **真实语音命中**（你好豆包 / 再见吧 / 早中晚 + 内置 16 英文词） |
 | `porcupine_2.2.x_activation_bypass` | pvporcupine 2.2.1 | Linux aarch64 · cortex-a53-aarch64 | 过期 + 激活绕过 | ✅ 206 真机：Hi Moss 5 种音色全命中，负样本不误触 |
 | 同上 | pvporcupine 2.2.1 | Linux aarch64 · cortex-a72-aarch64 | 过期 + 激活绕过 | ⚠️ 仅静态核对，未上真机 |
 | 同上 | pvporcupine 2.2.1 | Windows x64 | 过期 + 激活绕过 | ✅ create/静音 process/delete 通过 |
-| `porcupine_4.0.3_windows_bypass` | pvporcupine 4.0.3 | Windows x64 | 激活绕过 | ✅ create/process/delete 通过 |
+| `porcupine_4.0.3_windows_bypass` | pvporcupine 4.0.3 | Windows x64 | 激活绕过 | ✅ 真实语音命中（v4 三个中文词全 4/4） |
+| `porcupine_3.0.5_windows_bypass` | pvporcupine 3.0.5 | Windows x64 | 激活绕过（新增，6 字节） | ✅ 真实语音命中（v3 三个中文词） |
+| `porcupine_3.0.5_raspberry-pi-aarch64_bypass` | pvporcupine 3.0.5 | Linux aarch64 · cortex-a53-aarch64 | 激活绕过（新增，4 字节） | ✅ 206 真机：派蒙 4/4、魔镜 4/4、蛋卷 2/4、可莉可莉 1/4（0.7 灵敏度 4/4） |
 | `MOSS_all`（aarch64 两个库） | pvporcupine 2.2.1 | Linux aarch64 | 同上（sha256 与 bypass 包一致） | ✅ 同 a53 实测 |
 | `MOSS_all`（arm11/a53/a7/a72 32 位） | pvporcupine 2.2.x | 32 位 ARM | ❌ 仅过期补丁，激活绕过未做 | ❌ 不可用；且需 GLIBC_2.28，LX06 只有 2.25 |
 | `zh_wakewords` v4 | pvporcupine 4.0.3 | Windows x64 | 需配合 4.0.3 绕过库 | ✅ 可用（`wakeword_windows` 已实测「你好豆包」） |
-| `zh_wakewords` v3 | pvporcupine 3.0.5 | Windows / 树莓派 | 无绕过 | ❌ 服务端拒绝激活（需新 AccessKey 或另做补丁） |
-| `zh_wakewords` v2.2 | pvporcupine 2.2.1 | Windows | 配 2.2.1 绕过库 | ✅ 可用（`wakeword_windows` 已实测「小七」） |
+| `zh_wakewords` v3 | pvporcupine 3.0.5 | Windows / 树莓派 aarch64 | 需配合 3.0.5 补丁库 | ✅ 可用；`派蒙派蒙`（linux x86_64）未做补丁/未测 |
+| `zh_wakewords` v2.2 | pvporcupine 2.2.1 | Windows | 配 2.2.1 绕过库 | ✅ 可用（小七 4/4、andrew 3/4） |
 | `legacy/porcupine_2.2.x_*_patched` | pvporcupine 2.2.x | — | 仅过期补丁 | ❌ 历史版本，已被 activation_bypass 取代 |
 
 详细实测记录见 [`docs/compatibility.md`](docs/compatibility.md)。
@@ -41,14 +44,18 @@ wakeup-free/
 ├─ docs/
 │  ├─ compatibility.md              # 全部实测记录与对照
 │  ├─ porcupine-2.2.x-bypass.md     # 2.2.x 过期+激活绕过（补丁偏移/脚本/回滚）
+│  ├─ porcupine-3.0.5-bypass.md     # 3.0.5 激活绕过（Windows + aarch64 a53）
 │  ├─ porcupine-4.0.3-bypass.md     # 4.0.3 激活绕过
+│  ├─ wakeword-test-report.md       # ★ 全部唤醒词逐词实测报告（4 音色 + 负样本 + 交叉误触）
 │  ├─ windows-wakeword.md           # Windows 绿色版 wakeword_windows 用法
 │  ├─ moss.md                       # hi-moss 包说明
 │  └─ zh-wakewords.md               # 中文 .ppn 清单
 ├─ packages/
-│  ├─ wakeword_windows/             # ★ Windows 直接跑：wakeword_win.py + engines(2.2.1/4.0.3) + ppn + tts 样本
+│  ├─ wakeword_windows/             # ★ Windows 直接跑：wakeword_win.py + engines(2.2.1/3.0.5/4.0.3) + ppn + tts 样本
 │  ├─ porcupine_2.2.x_activation_bypass/   # 2.2.x 激活绕过库（aarch64 a53/a72 + Windows 2.2.1）
 │  ├─ porcupine_4.0.3_windows_bypass/      # 4.0.3 Windows DLL 绕过
+│  ├─ porcupine_3.0.5_windows_bypass/      # 3.0.5 Windows DLL 绕过（v3 词用）
+│  ├─ porcupine_3.0.5_raspberry-pi-aarch64_bypass/  # 3.0.5 树莓派 aarch64 a53 .so 绕过（v3 Pi 词用）
 │  ├─ MOSS_all/                     # hi-moss 唤醒词 + 6 架构库 + 脚本
 │  ├─ zh_wakewords/                 # 中文 .ppn（v2.2 / v3 / v4）与 params_zh
 │  └─ legacy/                       # 早期的「仅过期」补丁包（留档）
@@ -67,6 +74,10 @@ py -m pip install pyaudio                # 只有接麦克风才需要
 python wakeword_win.py                   # 默认「小七」(2.2.1)
 python wakeword_win.py heygoogle         # hey google
 python wakeword_win.py doubao            # 你好豆包 (4.0.3 引擎)
+python wakeword_win.py zaijianba         # 再见吧 (4.0.3 引擎)
+python wakeword_win.py xiaohuatuo        # 小华佗 (3.0.5 引擎)
+python wakeword_win.py beibei            # 你好北北 (3.0.5 引擎)
+python wakeword_win.py andrew            # andrew (2.2.1 引擎)
 python wakeword_win.py porcupine         # 内置 porcupine
 
 # 不接麦，用自带 TTS 样本快速自检（命中返回码 0，反例返回码 2）
@@ -113,6 +124,8 @@ h.delete()
 
 - [docs/compatibility.md](docs/compatibility.md) — 实测记录、失败样本、限制
 - [docs/porcupine-2.2.x-bypass.md](docs/porcupine-2.2.x-bypass.md) — 2.2.x 补丁偏移表与安装/回滚
+- [docs/wakeword-test-report.md](docs/wakeword-test-report.md) — **全部唤醒词逐词实测报告（2026-12-18）**
+- [docs/porcupine-3.0.5-bypass.md](docs/porcupine-3.0.5-bypass.md) — 3.0.5 补丁（Windows 6 字节 / aarch64 4 字节）
 - [docs/porcupine-4.0.3-bypass.md](docs/porcupine-4.0.3-bypass.md) — 4.0.3 补丁（6 字节）
 - [docs/windows-wakeword.md](docs/windows-wakeword.md) — `wakeword_windows` 详细用法
 - [docs/zh-wakewords.md](docs/zh-wakewords.md) — 中文唤醒词清单

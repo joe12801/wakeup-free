@@ -16,7 +16,7 @@
 | 早中晚_zh_windows_v4_0_0.ppn | 早中晚 | 15,648 |
 | porcupine_params_zh.pv | 中文参数（头 `porcupine4.0.0`） | 986,339 |
 
-### v3_windows/ — pvporcupine 3.0.5（⚠️ 暂无绕过库，激活会被拒）
+### v3_windows/ — pvporcupine 3.0.5（✅ 配 3.0.5 补丁库：`porcupine_3.0.5_windows_bypass/` / `wakeword_windows/engines/3.0.5/`）
 
 | 文件 | 唤醒词 | 大小 |
 |---|---|---|
@@ -25,7 +25,7 @@
 | 你好-北北_zh_windows_v3_0_0.ppn | 你好北北 | 16,836 |
 | porcupine_params_zh.pv | 中文参数（头 `porcupine3.0.0`） | 986,339 |
 
-### v3_raspberry-pi/ — pvporcupine 3.0.5（⚠️ 同上，暂无绕过）
+### v3_raspberry-pi/ — pvporcupine 3.0.5（✅ 树莓派 aarch64 a53 配 `porcupine_3.0.5_raspberry-pi-aarch64_bypass/`）
 
 | 文件 | 唤醒词 | 说明 |
 |---|---|---|
@@ -48,9 +48,9 @@
 
 | 版本 | 需要的 SDK | 现状 |
 |---|---|---|
-| v4 | 4.0.3 | ✅ 可用：Windows + `packages/porcupine_4.0.3_windows_bypass/`（或直接 `wakeword_windows` 的 `doubao` 预设，已实测命中） |
-| v2.2 | 2.2.1 | ✅ 可用：Windows + 2.2.1 绕过库（`wakeword_windows` 已实测 `xiaoqi` 命中） |
-| v3 | 3.0.5 | ❌ 没有 3.0.5 绕过库；3.0.5 原版调用会被服务端拒（`00000136`）。文件本身没问题，需新 AccessKey 或另做 3.0.5 补丁 |
+| v4 | 4.0.3 | ✅ 可用：Windows + `packages/porcupine_4.0.3_windows_bypass/`（或直接 `wakeword_windows` 的 `doubao` / `zaijianba` / `zaozhongwan` 预设，已实测命中） |
+| v2.2 | 2.2.1 | ✅ 可用：Windows + 2.2.1 绕过库（`wakeword_windows` 的 `xiaoqi` / `andrew` 预设已实测命中） |
+| v3 | 3.0.5 | ✅ 可用（2026-12-18 新增 3.0.5 补丁）：Windows x64 用 `porcupine_3.0.5_windows_bypass/`（或 `wakeword_windows` 的 `xiaohuatuo` / `zhushou` / `beibei` 预设）；树莓派 aarch64 a53 用 `porcupine_3.0.5_raspberry-pi-aarch64_bypass/`（可莉可莉 / 派蒙 / 蛋卷 / 魔镜 实测命中）。<br>⚠️ `派蒙派蒙_zh_linux_v3_0_0.ppn` 是 linux x86_64 平台，未做补丁、未测 |
 
 ## 用法示例（v4 Windows，已绕过）
 
@@ -76,3 +76,4 @@ handle.delete()
 3. **平台必须一致**：`_windows_` 只能 Windows 用，`_raspberry-pi_` 树莓派用，`_linux_` 只 Linux x86_64。
 4. 树莓派 v3 文件需要 v3 的 `porcupine_params_zh.pv`（`v3_windows/porcupine_params_zh.pv` 通用，不分平台）。
 5. 中文 v2.2 在树莓派上的词（`.ppn` 带 `_raspberry-pi_`）目前没有收集到；手头的 `andrew` 等是 `_windows_`，树莓派库解不开。
+6. 全部 v3/v4/v2.2 Windows 词与 4 个树莓派 v3 词的逐词实测结果见 [`wakeword-test-report.md`](wakeword-test-report.md)。

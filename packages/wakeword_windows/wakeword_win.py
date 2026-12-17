@@ -1,6 +1,6 @@
 ﻿#!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Windows 唤醒词（Porcupine 2.2.x / 4.x 本地补丁版，激活已绕过）
+"""Windows 唤醒词（Porcupine 2.2.x / 3.x / 4.x 本地补丁版，激活已绕过）
 
 在哪个目录跑都行（脚本按自身位置找 ppn / 引擎）。
 
@@ -8,12 +8,13 @@
     python wakeword_win.py                       # 麦克风，默认 xiaoqi（小七，中文 2.2）
     python wakeword_win.py heygoogle             # 麦克风，hey google（英文 2.2）
     python wakeword_win.py doubao                # 麦克风，你好豆包（中文 v4 / 4.0.3）
+    python wakeword_win.py xiaohuatuo            # 麦克风，小华佗（中文 v3 / 3.0.5）
     python wakeword_win.py porcupine             # 麦克风，内置 porcupine（英文）
     python wakeword_win.py xiaoqi --wav tts_wakewords/xiaoqi.wav    # 用 wav 验证，不接麦
     python wakeword_win.py --list-devices        # 看麦克风设备
     python wakeword_win.py --list-presets
 
-自定义：--ppn X.ppn [--model params.pv] [--engine 2.2.1|4.0.3]
+自定义：--ppn X.ppn [--model params.pv] [--engine 2.2.1|3.0.5|4.0.3]
 接麦需要 pyaudio：py -m pip install pyaudio
 """
 import argparse
@@ -32,6 +33,12 @@ PRESETS = {
     "heygoogle": {"engine": "2.2.1", "ppn": "ppn/hey-google_en_windows_v2_2_0.ppn", "model": None,                              "desc": "hey google（英文 v2.2）"},
     "doubao":    {"engine": "4.0.3", "ppn": "ppn/nihaodoubao_zh_windows_v4_0_0.ppn", "model": "ppn/porcupine_params_zh_v4.pv",  "desc": "你好豆包（中文 v4）"},
     "porcupine": {"engine": "2.2.1", "keywords": ["porcupine"],                                                                  "desc": "内置 porcupine（英文）"},
+    "andrew":    {"engine": "2.2.1", "ppn": "../zh_wakewords/v2_2_0/andrew_zh_windows_v2_2_0.ppn",       "model": "../zh_wakewords/v2_2_0/porcupine_params_zh.pv",                         "desc": "andrew（中文 v2.2）"},
+    "beibei":    {"engine": "3.0.5", "ppn": "../zh_wakewords/v3_windows/你好-北北_zh_windows_v3_0_0.ppn",  "model": "../zh_wakewords/v3_windows/porcupine_params_zh.pv",                     "desc": "你好北北（中文 v3）"},
+    "zhushou":   {"engine": "3.0.5", "ppn": "../zh_wakewords/v3_windows/助手_zh_windows_v3_0_0.ppn",     "model": "../zh_wakewords/v3_windows/porcupine_params_zh.pv",                     "desc": "助手（中文 v3）"},
+    "xiaohuatuo":{"engine": "3.0.5", "ppn": "../zh_wakewords/v3_windows/小华佗_zh_windows_v3_0_0.ppn",   "model": "../zh_wakewords/v3_windows/porcupine_params_zh.pv",                     "desc": "小华佗（中文 v3）"},
+    "zaijianba": {"engine": "4.0.3", "ppn": "../zh_wakewords/v4_windows/再见吧_zh_windows_v4_0_0.ppn",   "model": "../zh_wakewords/v4_windows/porcupine_params_zh.pv",                     "desc": "再见吧（中文 v4）"},
+    "zaozhongwan":{"engine": "4.0.3", "ppn": "../zh_wakewords/v4_windows/早中晚_zh_windows_v4_0_0.ppn",  "model": "../zh_wakewords/v4_windows/porcupine_params_zh.pv",                     "desc": "早中晚（中文 v4）"},
 }
 
 
@@ -67,6 +74,27 @@ def load_engine(name):
     d = os.path.join(HERE, "engines", name)
     if not os.path.isdir(d):
         print("[!] 找不到引擎目录: %s" % d); sys.exit(1)
+    # 4.0.x 的 pvporcupine 在 import 时会 import requests（只有在线激活用到，补丁版不会真发请求）；
+    # 没装 requests 时塞一个最小占位模块，保持绿色目录不用 pip 装任何东西。
+    try:
+        import requests  # noqa: F401
+    except ImportError:
+        import types
+        m = types.ModuleType("requests")
+
+        class _Ex(Exception):
+            pass
+
+        m.exceptions = types.SimpleNamespace(
+            HTTPError=type("HTTPError", (_Ex,), {}),
+            RequestException=type("RequestException", (_Ex,), {}),
+        )
+
+        def _post(*a, **k):
+            raise m.exceptions.RequestException("requests stub: online activation disabled")
+
+        m.post = _post
+        sys.modules["requests"] = m
     sys.path.insert(0, d)
     import pvporcupine
     return pvporcupine
@@ -174,7 +202,7 @@ def main():
     ap.add_argument("preset", nargs="?", default="xiaoqi", help="预设: %s" % ", ".join(PRESETS))
     ap.add_argument("--ppn", help="自定义 .ppn 路径（覆盖预设）")
     ap.add_argument("--model", help="自定义 .pv 参数文件（中文词需要）")
-    ap.add_argument("--engine", choices=["2.2.1", "4.0.3"], help="引擎版本（覆盖预设）")
+    ap.add_argument("--engine", choices=["2.2.1", "3.0.5", "4.0.3"], help="引擎版本（覆盖预设）")
     ap.add_argument("--wav", help="处理 wav 文件而不是麦克风（16k 单声道 16bit）")
     ap.add_argument("--device", type=int, default=None, help="麦克风设备号（--list-devices 查看）")
     ap.add_argument("--seconds", type=float, default=0, help="监听 N 秒后自动退出（0=一直听）")
