@@ -52,6 +52,7 @@
 - 关键更正：`hey-pipi.ppn` / `hey-pee-dar.ppn` / `EduPin.ppn` 经 2.2.1 引擎读取报 **`File is 3.0.0 while library is 2.2.0`**，并非此前推断的 v2.x；它们在 Windows 与 x86_64 Linux 的 3.0.5 上均报 `incorrect format or belongs to a different platform`，在 aarch64 3.0.5 上才加载成功。
 - `keyword.ppn` / `keyword_linux.ppn` 在 x86_64 2.2.1 报平台不符，在 aarch64 2.2.1 上 `INIT_OK 2.2.0`，确认为**树莓派 aarch64** 平台（文件名里的“linux”是相对 Windows 说的）。
 - 3.0.5 和 4.0.3 加载 `keyword*.ppn` 报版本不符（2.2.0 vs 3.0.0/4.0.0）。
+- **Android 补测（2026-12-18 后续）**：Android 2.2.1（`armeabi-v7a` 补丁，MI 5s Plus `app_process32`）与 Android 4.0.2（`arm64-v8a` 补丁，`app_process64`）上这 10 个同样 **10/10 平台不符**，即 10 个里没有 Android 平台词；Android 端 512 词全量扫描仅官方中文 Android v4 四词可用。详见 [`ppn-android.md`](ppn-android.md)。
 
 ## 4. 真实语音 / TTS 命中明细（本轮 Linux）
 

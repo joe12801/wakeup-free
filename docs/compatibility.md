@@ -34,6 +34,7 @@
 | `legacy/porcupine_2.2.x_raspberry-pi_patched` | 2.2.x | 树莓派 | 仅过期（4 字节 `beq→b`） | ❌ 被服务端激活拒绝 |
 | `legacy/porcupine_2.2.x_windows_patched` | 2.2.x | Windows | 仅过期（6 字节 `je→jmp`） | ❌ 同上，已被 activation_bypass 取代 |
 | `porcupine_linux_x86_64_bypass`（新增，2026-12-18） | 2.2.1 / 3.0.5 / 4.0.3 | Linux x86_64 | 激活绕过（6 字节 / 版本） | ✅ jd81（Debian 13 x86_64）：2.2.1 `INIT_OK 2.2.0`、3.0.5 `INIT_OK 3.0.0`、4.0.3 `INIT_OK 4.0.0`；Hey GLaDOS / 派蒙派蒙 / 官方中文 v4 四词均命中 |
+| `porcupine_android_bypass`（新增，2026-12-18） | 2.2.1 / 4.0.2 | Android `armeabi-v7a` / `arm64-v8a` | 激活绕过（1 字节 / 3 字节） | ✅ 两台 MI 5s Plus（Android 8.0 / 9）：4 个官方中文 Android v4 词（你好 / 咖啡 / 水饺 / 豪猪）加载 + TTS 命中；512 词扫描仅这 4 个可用；第三方 10 词 10/10 平台不符。详见 [ppn-android.md](ppn-android.md) |
 | 第三方 10 个 `.ppn`（Windows / Android / Linux x86_64 / Linux aarch64） | 2.2.1 / 3.0.5 | 多平台 | 配合对应平台补丁库 | ✅ 10 个中 9 个至少一个平台可用（Windows 3 + Linux x86_64 1 + Linux aarch64 5，其中 keyword 两文件相同）；仅 macOS v3.0.0 那个未测。详见 [ppn-thirdparty-10-linux.md](ppn-thirdparty-10-linux.md) |
 
 ## 2. 真实语音命中记录
@@ -102,6 +103,14 @@
   - 对照：`hey-glad` 在 aarch64 3.0.5 报平台不符；`hey-pipi/peedar/EduPin` 在 x86_64 3.0.5 也报平台不符。
 - **矩阵**：Windows 3（Wakeup、Hey-Loki、keyword_windows）+ Linux x86_64 1（hey-glad）+ Linux aarch64 5（keyword、keyword_linux、hey-pipi、hey-pee-dar、EduPin）= **9/10 可用**；仅 `Hello-My-Car_en_mac_v3_0_0.ppn`（macOS v3.0.0）未测。
 
+### 2.9 Android 平台（2026-12-18，详见 [ppn-android.md](ppn-android.md)）
+
+- **Android 2.2.1 `armeabi-v7a` 补丁**：`0x9ae8` `d6 d0`（`beq #0x9a98`）→ `d6 e7`（`b #0x9a98`），只改 1 字节；MI 5s Plus（`app_process32`）`ver=2.2.0 rate=16000 frame=512`、`INIT_OK`。
+- **Android 4.0.2 `arm64-v8a` 补丁**：`0xdb94` `95 f8 ff 34`（`cbz w21, #0xdaa4`）→ `c4 ff ff 17`（`b #0xdaa4`），改 3 字节；`app_process64` 上 `ver=4.0.0`、`INIT_OK`、静音帧 `process=-1`。JNI `init` 为 5 参数（多 `device`，传 `""`）。
+- **512 词全量扫描**（Android 4.0.2 + `zh_v4.0`，`.190` 与 `.200` 结果逐行一致）：仅 4 个可加载 = `keyword_files_zh/android/{你好,咖啡,水饺,豪猪}_android.ppn`（v4.0.0）；英文模型 0/512；39 个版本不符为 `openSleep/legacy_binary/*_android.ppn`（v1.5.0），其余 469 平台不符；合集里没有 Android v2.x / v3.x 词。
+- **四词 TTS**（`.190`，灵敏度 0.5，每词 70 条）：你好 7/7、咖啡 6/7、水饺 7/7、豪猪 7/7；句内 5/6、4/6、6/6、6/6；四词交叉 0/39；误触只见同音/近音（尼好、咖啡厅、卡飞、水脚、睡觉、毫猪、豪竹），与 Linux x86_64 4.0.3 逐项一致。
+- **第三方 10 个 `.ppn`**：Android 2.2.1（armv7）与 Android 4.0.2（arm64）均 10/10 平台不符。
+
 ## 3. 已知限制
 
 1. **只测了合成语音**（TTS 念出唤醒词），真人麦克风在距离/噪声下的灵敏度、误唤醒率未系统测试。
@@ -121,6 +130,7 @@
 15. **通用 aarch64 机器（如 Neoverse-N1 `0xd0c`）**跑树莓派补丁库：需把 `pvporcupine/_util.py` 中 `_pv_linux_machine()` 对未知 CPU part 的 `raise NotImplementedError` 改成 `return 'cortex-a53-aarch64'`，真机/树莓派无需改。
 16. **第三方词误触**：`hey-glad`（Hey Gladis/Gladys/Glad OS 全中）、`hey-pipi`（Hey Pippi/Pippy/Peepy/P. D./Peedee 全中）、`EduPin`（EduPing）、`keyword`（깨비야）区分度差或含子串误触，正式使用前请叠加上下文/二次校验。
 17. **`Hello-My-Car_en_mac_v3_0_0.ppn`** 是 macOS 平台 v3.0.0，尚未做 macOS 补丁库、无 macOS 真机；可后续用 GitHub Actions `macos-*` runner 补测。
+18. **Android 补丁只做了 2.2.1 `armeabi-v7a` 与 4.0.2 `arm64-v8a`**；3.0.3 AAR 已拿到但合集里没有 Android v3 词未打；4.0.2 的 `armeabi-v7a` 未打。Android 端用 `app_process32/64` + 自编译 dex（`classes.jar` 必须一起打 dex），未做成 APK；Android 端 TTS 只测 `.190`、灵敏度只测 0.5。`openSleep/legacy_binary/*_android.ppn`（v1.5.0）需 Android 1.5 老库，不追。
 
 ## 4. 复现命令
 
