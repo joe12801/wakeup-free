@@ -134,6 +134,6 @@
 
 ## 六、来源
 
-- 交付包：`lx06_arm32_ppn_2026-12-18.zip`（166 文件，含 `libs/` 补丁库与 `patch_arm32.py`、`loader/pvload`、`stage/run.sh`、`results_arm32.csv/.md`、`logs/`）——deepseek-harness 产出，2026-12-19。
+- 交付包原件归档于仓库根目录：`lx06_arm32_ppn_2026-12-18.zip`（7.5 MB，含 166 文件：`libs/` 补丁库与 `patch_arm32.py`、`loader/pvload`、`stage/run.sh`、`results_arm32.csv/.md`、`logs/`）；另见根目录 `ppn_1.9_all.zip`（1.9 全量词包，1.9 MB）。
 - 本文数字均按 2026-12-19 独立复验口径修正（可莉可莉 1 条误报）。
 - 3.0.5 arm32 激活绕过与 hey-pipi / hey-pee-dar 负样本为 2026-12-18 在同一台 LX06 上的自测。
