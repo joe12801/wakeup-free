@@ -69,6 +69,7 @@ wakeup-free/
 │  ├─ voicexiaoai-wakeup-report.html # ★ 一页汇报：VoiceXiaoai「你好小爱」验证（A4 单页）
 │  ├─ ppn-thirdparty-10-linux.md    # ★ 第三方 10 个 ppn 全平台实测 + Linux x86_64/aarch64 补全（2026-12-18）
 │  ├─ ppn-android.md                # ★ Android 2.2.1 / 4.0.2 补丁库 + 512 词扫描 + 中文 Android 四词 TTS 实测
+│  ├─ android-ppn-report.html       # ★ 一页汇报：Android 绕过与 .ppn 实测（A4 单页）
 │  └─ zh-wakewords.md               # 中文 .ppn 清单
 ├─ packages/
 │  ├─ wakeword_windows/             # ★ Windows 直接跑：wakeword_win.py + engines(2.2.1/3.0.5/4.0.3) + ppn(8 个) + tts 样本(26 条)
@@ -191,4 +192,5 @@ h.delete()
 - [docs/winassistant-xiaozhi-ppn.md](docs/winassistant-xiaozhi-ppn.md) — **WinAssistant 中文词「小智」验证（Windows v3.0.0；CC10/206 不可直接用）**
 - [docs/voicexiaoai-wakeup-ppn.md](docs/voicexiaoai-wakeup-ppn.md) — **VoiceXiaoai 中文词「你好小爱」验证（Windows v3.0.0；原程序 key 已失效；CC10/206 不可用）**
 - [docs/voicexiaoai-wakeup-report.html](docs/voicexiaoai-wakeup-report.html) — **一页汇报：VoiceXiaoai「你好小爱」实测（A4 单页 HTML）**
+- [docs/android-ppn-report.html](docs/android-ppn-report.html) — **一页汇报：Android 平台激活绕过与 .ppn 实测（A4 单页 HTML）**
 - [docs/moss.md](docs/moss.md) — MOSS_all 包（8 个树莓派英文词 + variants + 实测）

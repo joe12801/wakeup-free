@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Android 平台 Porcupine 激活绕过与 .ppn 实测汇报 · wakeup-free</title>
+<style>
+  @page { size: A4 portrait; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #e8ecf1; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif;
+    color: #0f172a;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .page {
+    width: 210mm;
+    min-height: 297mm;
+    height: 297mm;
+    margin: 14px auto;
+    padding: 9mm 12mm 6mm;
+    background: #ffffff;
+    box-shadow: 0 8px 30px rgba(15, 23, 42, .18);
+    display: flex;
+    flex-direction: column;
+    font-size: 9.2pt;
+    line-height: 1.45;
+    overflow: hidden;
+  }
+  /* ---------- header ---------- */
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding-bottom: 2.8mm;
+    border-bottom: 2.2px solid #0f172a;
+  }
+  .overline {
+    font-size: 6.6pt;
+    letter-spacing: .22em;
+    color: #0d9488;
+    font-weight: 700;
+    text-transform: uppercase;
+    margin-bottom: 1mm;
+  }
+  h1 { margin: 0; font-size: 18.8pt; font-weight: 800; letter-spacing: .01em; }
+  .sub { margin-top: 1.1mm; color: #64748b; font-size: 7.9pt; }
+  .head > div:first-child { min-width: 0; }
+  .head-right { text-align: right; font-size: 7.4pt; color: #64748b; line-height: 1.55; flex-shrink: 0; padding-left: 4mm; }
+  .head-right > div:not(.head-links) { white-space: nowrap; }
+  .head-right b { color: #0f172a; }
+  .tag {
+    display: inline-block;
+    margin-top: 1.4mm;
+    padding: .5mm 2.2mm;
+    border: 1px solid #cbd5e1;
+    border-radius: 999px;
+    font-size: 6.8pt;
+    color: #334155;
+    background: #f8fafc;
+    white-space: nowrap;
+  }
+  .head-links { margin-top: 1.6mm; display: flex; gap: 1.5mm; justify-content: flex-end; flex-wrap: wrap; }
+  .head-links a {
+    display: inline-block; padding: .5mm 2.2mm; border: 1px solid #0d9488; border-radius: 999px;
+    font-size: 6.8pt; color: #0f766e; background: #f0fdfa; font-weight: 700; text-decoration: none;
+  }
+  /* ---------- KPI ---------- */
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2.8mm;
+    margin-top: 3.2mm;
+  }
+  .kpi {
+    border: 1px solid #e2e8f0;
+    border-radius: 2.4mm;
+    padding: 2.3mm 3mm 2.2mm;
+    background: #f8fafc;
+    position: relative;
+  }
+  .kpi::before {
+    content: "";
+    position: absolute; left: 0; top: 3mm; bottom: 3mm;
+    width: 3px; border-radius: 3px; background: #0d9488;
+  }
+  .kpi.amber::before { background: #d97706; }
+  .kpi.ink::before { background: #0f172a; }
+  .kpi-num { font-size: 16pt; font-weight: 800; line-height: 1.1; letter-spacing: -.01em; }
+  .kpi-num small { font-size: 9.2pt; font-weight: 700; color: #64748b; }
+  .kpi-label { font-size: 7.7pt; color: #334155; font-weight: 700; margin-top: .6mm; }
+  .kpi-note { font-size: 6.8pt; color: #64748b; margin-top: .2mm; }
+  /* ---------- method strip ---------- */
+  .method {
+    margin-top: 3mm;
+    background: #0f172a;
+    color: #e2e8f0;
+    border-radius: 2mm;
+    padding: 1.8mm 3.2mm;
+    font-size: 7.1pt;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .7mm 5mm;
+    align-items: center;
+  }
+  .method b { color: #5eead4; font-weight: 700; }
+  .method span { white-space: normal; }
+  /* ---------- sections ---------- */
+  .cols {
+    display: grid;
+    grid-template-columns: 1.18fr 1fr;
+    gap: 4.2mm;
+    margin-top: 3mm;
+  }
+  .cols > div { min-width: 0; }
+  h2 {
+    margin: 0 0 1.5mm;
+    font-size: 9.9pt;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 1.6mm;
+  }
+  h2 .bar { width: 3px; height: 3.5mm; background: #0d9488; border-radius: 2px; display: inline-block; }
+  h2 em { font-style: normal; font-weight: 500; color: #64748b; font-size: 7.1pt; margin-left: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  td:last-child, th:last-child { padding-right: 0; }
+  th {
+    text-align: left;
+    font-size: 6.9pt;
+    color: #64748b;
+    font-weight: 700;
+    padding: 0 1.4mm 1.1mm;
+    border-bottom: 1.2px solid #0f172a;
+    white-space: nowrap;
+  }
+  td {
+    padding: 1.35mm 1.4mm;
+    border-bottom: 1px solid #e8edf2;
+    font-size: 8.2pt;
+    vertical-align: middle;
+  }
+  tr:last-child td { border-bottom: none; }
+  td.word { font-weight: 700; white-space: nowrap; }
+  td.mono { font-family: Consolas, "SFMono-Regular", Menlo, monospace; font-size: 7pt; white-space: nowrap; }
+  td.time { color: #64748b; font-size: 7.3pt; white-space: nowrap; }
+  .eng {
+    display: inline-block;
+    padding: .2mm 1.6mm;
+    border-radius: 1mm;
+    font-size: 6.9pt;
+    font-weight: 700;
+    white-space: nowrap;
+    font-family: Consolas, "SFMono-Regular", Menlo, monospace;
+  }
+  .eng.v2 { background: #f1f5f9; color: #475569; }
+  .eng.v3 { background: #ccfbf1; color: #0f766e; }
+  .eng.v4 { background: #e0e7ff; color: #4338ca; }
+  .eng.na { background: #f1f5f9; color: #94a3b8; }
+  .hit {
+    display: inline-block;
+    min-width: 9.6mm;
+    text-align: center;
+    padding: .25mm 1.2mm;
+    border-radius: 999px;
+    font-size: 7.2pt;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .hit.ok { background: #dcfce7; color: #166534; }
+  .hit.mid { background: #fef3c7; color: #92400e; }
+  .hit.bad { background: #f1f5f9; color: #64748b; }
+  .subhit { color: #64748b; font-size: 6.8pt; margin-left: 1mm; white-space: nowrap; }
+  /* ---------- boxes ---------- */
+  .box {
+    border: 1px solid #e2e8f0;
+    border-radius: 2.2mm;
+    padding: 2.5mm 3.2mm;
+    background: #fff;
+  }
+  .box + .box { margin-top: 3mm; }
+  .box.tint { background: #f8fafc; }
+  .box-title { font-size: 7.5pt; font-weight: 800; color: #0f172a; margin-bottom: 1mm; display: flex; justify-content: space-between; }
+  .box-title span { color: #0d9488; font-family: Consolas, monospace; font-weight: 700; }
+  .kv { display: flex; justify-content: space-between; gap: 0 2mm; flex-wrap: wrap; font-size: 7.6pt; color: #334155; padding: .55mm 0; border-bottom: 1px dashed #e2e8f0; }
+  .kv:last-child { border-bottom: none; }
+  .kv b { font-weight: 700; color: #0f172a; }
+  .kv .mono { font-family: Consolas, monospace; font-size: 7.1pt; }
+  .words { font-size: 7.3pt; color: #334155; line-height: 1.6; overflow-wrap: anywhere; }
+  .words b { color: #0f172a; font-weight: 600; }
+  .words .sep { color: #cbd5e1; margin: 0 .6mm; }
+  .stat-row { display: flex; align-items: baseline; gap: 2.2mm; margin-top: 1mm; }
+  .stat-row .big { font-size: 14pt; font-weight: 800; color: #166534; line-height: 1; }
+  .stat-row .desc { font-size: 7.8pt; color: #334155; }
+  .note { font-size: 7pt; color: #64748b; line-height: 1.5; margin-top: 1.6mm; }
+  .note b { color: #334155; }
+  /* ---------- conclusion ---------- */
+  .concl { margin-top: 3mm; }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2.4mm;
+  }
+  .card {
+    border: 1px solid #e2e8f0;
+    border-left: 3px solid #0d9488;
+    border-radius: 0 2mm 2mm 0;
+    padding: 2mm 3mm;
+    background: #fbfdfd;
+  }
+  .card.warn { border-left-color: #d97706; background: #fffdf8; }
+  .card.dark { border-left-color: #0f172a; background: #f8fafc; }
+  .card h3 { margin: 0 0 .9mm; font-size: 8.4pt; font-weight: 800; }
+  .card p { margin: 0; font-size: 7.5pt; color: #334155; line-height: 1.48; }
+  .card code {
+    font-family: Consolas, "SFMono-Regular", Menlo, monospace;
+    font-size: 6.9pt;
+    background: #eef2f6;
+    padding: 0 .8mm;
+    border-radius: .8mm;
+    color: #0f172a;
+  }
+  /* ---------- footer ---------- */
+  .foot {
+    margin-top: auto;
+    padding-top: 2.2mm;
+    border-top: 1px solid #cbd5e1;
+    display: flex;
+    justify-content: space-between;
+    gap: 0 4mm;
+    font-size: 7pt;
+    color: #64748b;
+  }
+  .foot > div:last-child { white-space: nowrap; flex-shrink: 0; }
+  .foot b { color: #0f172a; }
+  .foot a { color: #0f766e; text-decoration: none; font-weight: 700; }
+  @media print {
+    html, body { background: #fff; }
+    .page { margin: 0; box-shadow: none; }
+  }
+  @media screen and (max-width: 860px) {
+    .page { width: 100%; height: auto; min-height: auto; overflow: visible; }
+    .kpis { grid-template-columns: repeat(2, 1fr); }
+    .cols { grid-template-columns: 1fr; }
+    .method { flex-wrap: wrap; gap: 1mm 4mm; }
+    .method span { white-space: normal; }
+  }
+</style>
+</head>
+
+<body>
+<div class="page">
+
+  <!-- ===== Header ===== -->
+  <div class="head">
+    <div>
+      <div class="overline">Android Porcupine Bypass &amp; PPN Test Report</div>
+      <h1>Android 平台激活绕过与 .ppn 实测汇报</h1>
+      <div class="sub">MI 5s Plus × 2 · Porcupine 2.2.1（armv7）+ 4.0.2（arm64）· 512 词全量扫描 + 官方中文四词 TTS</div>
+    </div>
+    <div class="head-right">
+      <div>测试日期 <b>2026-12-18</b></div>
+      <div><b>.190</b> Android 8.0 主测 · <b>.200</b> Android 9 对照</div>
+      <div class="tag">github.com/joe12801/wakeup-free</div>
+      <div class="head-links">
+        <a href="index.html">← 首页</a>
+        <a href="voicexiaoai-wakeup-report.html">你好小爱 →</a>
+        <a href="moss-ww-report.html">新包复测 →</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== KPI ===== -->
+  <div class="kpis">
+    <div class="kpi">
+      <div class="kpi-num">2<small> 个</small></div>
+      <div class="kpi-label">Android 绕过库可用</div>
+      <div class="kpi-note">2.2.1 / 4.0.2 · INIT_OK + 真实命中</div>
+    </div>
+    <div class="kpi ink">
+      <div class="kpi-num">4<small> / 512</small></div>
+      <div class="kpi-label">合集可加载 .ppn</div>
+      <div class="kpi-note">中文 zh_v4.0.pv；英文模型 0/512</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-num">0<small> / 39</small></div>
+      <div class="kpi-label">四词互听误触（每词 39 条）</div>
+      <div class="kpi-note">官方中文 v4 四词 · 共 156 条全 0</div>
+    </div>
+    <div class="kpi amber">
+      <div class="kpi-num">10<small> / 10</small></div>
+      <div class="kpi-label">第三方词平台不符</div>
+      <div class="kpi-note">2.2.1 / 4.0.2 均拒 · 无一属 Android</div>
+    </div>
+  </div>
+
+  <!-- ===== Method ===== -->
+  <div class="method">
+    <span><b>设备</b> .190 / .200 均 MI 5s Plus（arm64-v8a，已 root）；.190 跑全部项目，.200 复跑 4.0.2 加载与 512 词扫描，两台逐行一致</span>
+    <span><b>方法</b> 不装 APK：补丁 .so + 自编译 dex 推至 /data/local/tmp，app_process32/64 + CLASSPATH 调 PorcupineNative（2.2.1 init 4 参；4.0.2 init 5 参，device 传 ""）</span>
+    <span><b>样本</b> edge-tts → 16 kHz 单声道 s16，任意帧 ≥ 0 记命中，灵敏度 0.5</span>
+  </div>
+
+  <!-- ===== Tables ===== -->
+  <div class="cols">
+    <div>
+      <h2><span class="bar"></span>激活绕过：两版 Android 原生库<em>单点补丁 · 走成功路径</em></h2>
+      <table style="table-layout: fixed;">
+        <colgroup><col style="width:20%"><col style="width:11%"><col style="width:36%"><col style="width:33%"></colgroup>
+        <thead>
+          <tr><th>版本 / ABI</th><th>偏移</th><th>原字节 → 改后</th><th>改后指令（成功路径）</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="word">2.2.1 <span class="eng v2">armv7</span></td><td class="mono">0x9ae8</td><td class="mono">d6 d0 → d6 e7</td><td class="time">beq→b #0x9a98（1B）</td></tr>
+          <tr><td class="word">4.0.2 <span class="eng v4">arm64</span></td><td class="mono">0xdb94</td><td class="mono">95 f8 ff 34 → c4 ff ff 17</td><td class="time">cbz→b #0xdaa4（3B）</td></tr>
+        </tbody>
+      </table>
+      <div class="note">
+        偏移＝文件偏移＝vaddr；原库 182,820 B / 234,336 B，均改为状态归零的成功收尾（<span class="mono">movs r4,#0</span> / <span class="mono">mov w21,wzr</span>）；补丁库 SHA-256 <span class="mono">c2deac0d…</span> / <span class="mono">d5b77abb…</span>。实机 <b>ver=2.2.0 / 4.0.0</b>，均 rate=16000、frame=512、INIT_OK；静音帧 process=-1，真实语料可命中。2.2.1 为 CC10 同款补丁复验，4.0.2 为本次新增。
+      </div>
+
+      <h2 style="margin-top:3.2mm;"><span class="bar"></span>合集 512 个 .ppn 全量扫描<em>4.0.2 arm64 补丁库 · init→delete</em></h2>
+      <div class="box tint">
+        <div class="kv"><span>中文模型 <b>zh_v4.0.pv</b></span><span><span class="hit ok">4 可加载</span> <span class="subhit">508 失败 = 469 平台不符 + 39 版本不符</span></span></div>
+        <div class="kv"><span>英文模型 <b>porcupine_params.pv</b></span><span><span class="hit bad">0 / 512</span> <span class="subhit">4 个中文词语言不符</span></span></div>
+        <div class="kv"><span>39 个版本不符 <span class="mono">v1.5.0</span></span><span class="mono">openSleep/legacy_binary/*_android.ppn</span></div>
+        <div class="kv"><span>可加载 4 词 <span class="mono">v4.0.0</span></span><span><b>你好</b> · <b>咖啡</b> · <b>水饺</b> · <b>豪猪</b>（keyword_files_zh/android）</span></div>
+      </div>
+      <div class="note">合集内<b>无 Android v2.x / v3.x 词</b>；两台手机（.200 与 .190）扫描结果逐行一致。</div>
+    </div>
+
+    <div>
+      <h2><span class="bar"></span>第三方 10 个 .ppn 复测<em>Android 2.2.1 / 4.0.2</em></h2>
+      <div class="box">
+        <div class="box-title">10 个词全量实测 <span>10 / 10 平台不符</span></div>
+        <div class="words">
+          <b>Wakeup</b><span class="sep">·</span><b>Hey-Loki</b><span class="sep">·</span><b>keyword_windows</b><span class="sep">·</span><b>keyword</b><span class="sep">·</span><b>keyword_linux</b><span class="sep">·</span><b>hey-glad-os_en_linux_v2_2_0</b><span class="sep">·</span><b>hey-pipi</b><span class="sep">·</span><b>hey-pee-dar</b><span class="sep">·</span><b>EduPin</b><span class="sep">·</span><b>Hello-My-Car_en_mac_v3_0_0</b>
+        </div>
+        <div class="note" style="margin-top:1.4mm;">
+          2.2.1（armv7）与 4.0.2（arm64，中 / 英文模型均试）全部报 <b>incorrect format or belongs to a different platform</b>。
+          同批 <b>9 / 10</b> 可在 Windows（3）、Linux x86_64（1）、Linux aarch64（5）使用，但无一属 Android。
+        </div>
+      </div>
+
+      <div class="box">
+        <div class="box-title">平台归属对照 <span>同一批 10 词</span></div>
+        <div class="kv"><span>Windows x64</span><span><span class="hit ok">3 可用</span></span></div>
+        <div class="kv"><span>Linux x86_64</span><span><span class="hit ok">1 可用</span></span></div>
+        <div class="kv"><span>Linux aarch64</span><span><span class="hit ok">5 可用</span></span></div>
+        <div class="kv"><span>Android（2.2.1 / 4.0.2）</span><span><span class="hit bad">0 可用</span></span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TTS table ===== -->
+  <h2 style="margin-top:3.2mm;"><span class="bar"></span>官方中文 Android v4 四词 TTS 实测<em>.190 · 4.0.2 补丁库 + zh_v4.0.pv · 灵敏度 0.5 · 每词 70 条</em></h2>
+  <table>
+    <thead>
+      <tr><th>唤醒词</th><th>单念（7 音色）</th><th>句内（6 条）</th><th>它词干扰（39 条）</th><th>近音 / 负样本误触（18 条）</th><th>漏检与备注</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="word">你好</td><td><span class="hit ok">7/7</span></td><td><span class="hit mid">5/6</span></td><td><span class="hit ok">0/39</span></td><td class="time">2 次：尼好 ×2</td><td class="time">句内漏 1 条（Yunxi）</td></tr>
+      <tr><td class="word">咖啡</td><td><span class="hit mid">6/7</span></td><td><span class="hit mid">4/6</span></td><td><span class="hit ok">0/39</span></td><td class="time">3 次：咖啡厅 ×1、卡飞 ×2</td><td class="time">单念缺 Xiaobei（东北音色）；句内漏 2 条（Yunxi）</td></tr>
+      <tr><td class="word">水饺</td><td><span class="hit ok">7/7</span></td><td><span class="hit ok">6/6</span></td><td><span class="hit ok">0/39</span></td><td class="time">3 次：水脚 ×2、睡觉 ×1</td><td class="time">误触均为同音 / 近音字</td></tr>
+      <tr><td class="word">豪猪</td><td><span class="hit ok">7/7</span></td><td><span class="hit ok">6/6</span></td><td><span class="hit ok">0/39</span></td><td class="time">4 次：毫猪 ×2、豪竹 ×2</td><td class="time">误触均为同音 / 近音字</td></tr>
+    </tbody>
+  </table>
+  <div class="note">
+    每词 70 条＝单念 7（7 音色）+ 句内 6（3 音色 × 2 句）+ 其它 3 词 39 条 + 近音 / 负样本 18 条；四词结果与 <b>Linux x86_64（4.0.3 + zh_v4.0.pv）逐项一致</b>。
+  </div>
+
+  <!-- ===== Conclusion ===== -->
+  <div class="concl">
+    <h2><span class="bar"></span>结论、限制与 GitHub 留档</h2>
+    <div class="cards">
+      <div class="card">
+        <h3>两版 Android 绕过库均可用</h3>
+        <p>2.2.1（armv7，1 字节）与 4.0.2（arm64，3 字节）实机均为 <code>INIT_OK</code> 且命中真实语料；后续 Android 端可直接复用，无需再改库。</p>
+      </div>
+      <div class="card warn">
+        <h3>Android 可用词极少</h3>
+        <p>合集 512 个仅 <b>4 个官方中文 v4 词</b>可加载，无 Android v2.x / v3.x；第三方 10 词无一属 Android。需按 Android 平台另行获取，或用 Picovoice Console 生成。</p>
+      </div>
+      <div class="card dark">
+        <h3>误触与漏检</h3>
+        <p>误触全为同音 / 近音字（尼好、卡飞、水脚、毫猪…），四词互听 0 误触；漏检集中在 Yunxi 音色与东北音色 Xiaobei，默认灵敏度 0.5 不变。</p>
+      </div>
+      <div class="card">
+        <h3>限制与后续</h3>
+        <p>仅测 TTS 合成音；仅覆盖 2.2.1 armv7 与 4.0.2 arm64，4.0.2 armv7 与 3.0.3 未打补丁；.200 只做加载 / 扫描；macOS 词待测。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Footer ===== -->
+  <div class="foot">
+    <div><b>wakeup-free</b> · github.com/joe12801/wakeup-free · 明细 <b>docs/ppn-android.md</b> · 补丁库 / harness <b>packages/porcupine_android_bypass/</b>（<b>d621b6d</b>）</div>
+    <div>离线实测 · <a href="index.html">首页</a> · 2026-12-18</div>
+  </div>
+
+</div>
+</body>
+</html>
