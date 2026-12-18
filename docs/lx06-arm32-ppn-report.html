@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LX06 小爱音箱 arm32 Porcupine 实测汇报 · wakeup-free</title>
+<style>
+  @page { size: A4 portrait; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #e8ecf1; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif;
+    color: #0f172a;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .page {
+    width: 210mm;
+    min-height: 297mm;
+    height: 297mm;
+    margin: 14px auto;
+    padding: 9mm 12mm 6mm;
+    background: #ffffff;
+    box-shadow: 0 8px 30px rgba(15, 23, 42, .18);
+    display: flex;
+    flex-direction: column;
+    font-size: 9.2pt;
+    line-height: 1.45;
+    overflow: hidden;
+  }
+  /* ---------- header ---------- */
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding-bottom: 2.8mm;
+    border-bottom: 2.2px solid #0f172a;
+  }
+  .overline {
+    font-size: 6.6pt;
+    letter-spacing: .22em;
+    color: #0d9488;
+    font-weight: 700;
+    text-transform: uppercase;
+    margin-bottom: 1mm;
+  }
+  h1 { margin: 0; font-size: 18.8pt; font-weight: 800; letter-spacing: .01em; }
+  .sub { margin-top: 1.1mm; color: #64748b; font-size: 7.9pt; }
+  .head > div:first-child { min-width: 0; }
+  .head-right { text-align: right; font-size: 7.4pt; color: #64748b; line-height: 1.55; flex-shrink: 0; padding-left: 4mm; }
+  .head-right > div:not(.head-links) { white-space: nowrap; }
+  .head-right b { color: #0f172a; }
+  .tag {
+    display: inline-block;
+    margin-top: 1.4mm;
+    padding: .5mm 2.2mm;
+    border: 1px solid #cbd5e1;
+    border-radius: 999px;
+    font-size: 6.8pt;
+    color: #334155;
+    background: #f8fafc;
+    white-space: nowrap;
+  }
+  .head-links { margin-top: 1.6mm; display: flex; gap: 1.5mm; justify-content: flex-end; flex-wrap: wrap; }
+  .head-links a {
+    display: inline-block; padding: .5mm 2.2mm; border: 1px solid #0d9488; border-radius: 999px;
+    font-size: 6.8pt; color: #0f766e; background: #f0fdfa; font-weight: 700; text-decoration: none;
+  }
+  /* ---------- KPI ---------- */
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2.8mm;
+    margin-top: 3.2mm;
+  }
+  .kpi {
+    border: 1px solid #e2e8f0;
+    border-radius: 2.4mm;
+    padding: 2.3mm 3mm 2.2mm;
+    background: #f8fafc;
+    position: relative;
+  }
+  .kpi::before {
+    content: "";
+    position: absolute; left: 0; top: 3mm; bottom: 3mm;
+    width: 3px; border-radius: 3px; background: #0d9488;
+  }
+  .kpi.amber::before { background: #d97706; }
+  .kpi.ink::before { background: #0f172a; }
+  .kpi-num { font-size: 16pt; font-weight: 800; line-height: 1.1; letter-spacing: -.01em; }
+  .kpi-num small { font-size: 9.2pt; font-weight: 700; color: #64748b; }
+  .kpi-label { font-size: 7.7pt; color: #334155; font-weight: 700; margin-top: .6mm; }
+  .kpi-note { font-size: 6.8pt; color: #64748b; margin-top: .2mm; }
+  /* ---------- method strip ---------- */
+  .method {
+    margin-top: 3mm;
+    background: #0f172a;
+    color: #e2e8f0;
+    border-radius: 2mm;
+    padding: 1.8mm 3.2mm;
+    font-size: 7.1pt;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .7mm 5mm;
+    align-items: center;
+  }
+  .method b { color: #5eead4; font-weight: 700; }
+  .method span { white-space: normal; }
+  /* ---------- sections ---------- */
+  .cols {
+    display: grid;
+    grid-template-columns: 1.18fr 1fr;
+    gap: 4.2mm;
+    margin-top: 3mm;
+  }
+  .cols > div { min-width: 0; }
+  h2 {
+    margin: 0 0 1.5mm;
+    font-size: 9.9pt;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 1.6mm;
+  }
+  h2 .bar { width: 3px; height: 3.5mm; background: #0d9488; border-radius: 2px; display: inline-block; }
+  h2 em { font-style: normal; font-weight: 500; color: #64748b; font-size: 7.1pt; margin-left: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  td:last-child, th:last-child { padding-right: 0; }
+  th {
+    text-align: left;
+    font-size: 6.9pt;
+    color: #64748b;
+    font-weight: 700;
+    padding: 0 1.4mm 1.1mm;
+    border-bottom: 1.2px solid #0f172a;
+    white-space: nowrap;
+  }
+  td {
+    padding: 1.35mm 1.4mm;
+    border-bottom: 1px solid #e8edf2;
+    font-size: 8.2pt;
+    vertical-align: middle;
+  }
+  tr:last-child td { border-bottom: none; }
+  td.word { font-weight: 700; white-space: nowrap; }
+  td.mono { font-family: Consolas, "SFMono-Regular", Menlo, monospace; font-size: 7pt; white-space: nowrap; }
+  td.time { color: #64748b; font-size: 7.3pt; white-space: nowrap; }
+  .eng {
+    display: inline-block;
+    padding: .2mm 1.6mm;
+    border-radius: 1mm;
+    font-size: 6.9pt;
+    font-weight: 700;
+    white-space: nowrap;
+    font-family: Consolas, "SFMono-Regular", Menlo, monospace;
+  }
+  .eng.v19 { background: #f1f5f9; color: #475569; }
+  .eng.v3 { background: #ccfbf1; color: #0f766e; }
+  .eng.v4 { background: #e0e7ff; color: #4338ca; }
+  .hit {
+    display: inline-block;
+    min-width: 9.6mm;
+    text-align: center;
+    padding: .25mm 1.2mm;
+    border-radius: 999px;
+    font-size: 7.2pt;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .hit.ok { background: #dcfce7; color: #166534; }
+  .hit.mid { background: #fef3c7; color: #92400e; }
+  .hit.bad { background: #f1f5f9; color: #64748b; }
+  .subhit { color: #64748b; font-size: 6.8pt; margin-left: 1mm; white-space: nowrap; }
+  /* ---------- boxes ---------- */
+  .box {
+    border: 1px solid #e2e8f0;
+    border-radius: 2.2mm;
+    padding: 2.5mm 3.2mm;
+    background: #fff;
+  }
+  .box + .box { margin-top: 3mm; }
+  .box.tint { background: #f8fafc; }
+  .box-title { font-size: 7.5pt; font-weight: 800; color: #0f172a; margin-bottom: 1mm; display: flex; justify-content: space-between; }
+  .box-title span { color: #0d9488; font-family: Consolas, monospace; font-weight: 700; }
+  .kv { display: flex; justify-content: space-between; gap: 0 2mm; flex-wrap: wrap; font-size: 7.6pt; color: #334155; padding: .55mm 0; border-bottom: 1px dashed #e2e8f0; }
+  .kv:last-child { border-bottom: none; }
+  .kv b { font-weight: 700; color: #0f172a; }
+  .kv .mono { font-family: Consolas, monospace; font-size: 7.1pt; }
+  .note { font-size: 7pt; color: #64748b; line-height: 1.5; margin-top: 1.6mm; }
+  .note b { color: #334155; }
+  /* ---------- compact table ---------- */
+  table.compact td { padding: 1.05mm 1.4mm; font-size: 7.9pt; }
+  table.compact th { padding-bottom: .9mm; }
+  /* ---------- conclusion ---------- */
+  .concl { margin-top: 3mm; }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2.4mm;
+  }
+  .card {
+    border: 1px solid #e2e8f0;
+    border-left: 3px solid #0d9488;
+    border-radius: 0 2mm 2mm 0;
+    padding: 1.8mm 3mm;
+    background: #fbfdfd;
+  }
+  .card.warn { border-left-color: #d97706; background: #fffdf8; }
+  .card.dark { border-left-color: #0f172a; background: #f8fafc; }
+  .card h3 { margin: 0 0 .8mm; font-size: 8.4pt; font-weight: 800; }
+  .card p { margin: 0; font-size: 7.45pt; color: #334155; line-height: 1.46; }
+  .card code {
+    font-family: Consolas, "SFMono-Regular", Menlo, monospace;
+    font-size: 6.9pt;
+    background: #eef2f6;
+    padding: 0 .8mm;
+    border-radius: .8mm;
+    color: #0f172a;
+  }
+  /* ---------- footer ---------- */
+  .foot {
+    margin-top: auto;
+    padding-top: 2.2mm;
+    border-top: 1px solid #cbd5e1;
+    display: flex;
+    justify-content: space-between;
+    gap: 0 4mm;
+    font-size: 7pt;
+    color: #64748b;
+  }
+  .foot > div:last-child { white-space: nowrap; flex-shrink: 0; }
+  .foot b { color: #0f172a; }
+  .foot a { color: #0f766e; text-decoration: none; font-weight: 700; }
+  @media print {
+    html, body { background: #fff; }
+    .page { margin: 0; box-shadow: none; }
+  }
+  @media screen and (max-width: 860px) {
+    .page { width: 100%; height: auto; min-height: auto; overflow: visible; }
+    .kpis { grid-template-columns: repeat(2, 1fr); }
+    .cols { grid-template-columns: 1fr; }
+    .method { flex-wrap: wrap; gap: 1mm 4mm; }
+    .method span { white-space: normal; }
+  }
+</style>
+</head>
+
+<body>
+<div class="page">
+
+  <!-- ===== Header ===== -->
+  <div class="head">
+    <div>
+      <div class="overline">LX06 armv7 Porcupine Bypass &amp; PPN Test Report</div>
+      <h1>LX06 小爱音箱 arm32 实测汇报</h1>
+      <div class="sub">armv7l Cortex-A53 · glibc 2.25 · 1.9.5 / 3.0.5 / 4.0.3 · 单条独立复验 200 条</div>
+    </div>
+    <div class="head-right">
+      <div>测试日期 <b>2026-12-18</b> · 独立复验 <b>12-19</b></div>
+      <div>LX06 小爱音箱（open-xiaoai）· <b>192.168.2.172</b></div>
+      <div class="tag">github.com/joe12801/wakeup-free</div>
+      <div class="head-links">
+        <a href="index.html">← 首页</a>
+        <a href="android-ppn-report.html">Android 实测 →</a>
+        <a href="moss-ww-report.html">新包复测 →</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== KPI ===== -->
+  <div class="kpis">
+    <div class="kpi">
+      <div class="kpi-num">3<small> 个引擎</small></div>
+      <div class="kpi-label">arm32 库全部跑通</div>
+      <div class="kpi-note">1.9.5 免 Key · 3.0.5 / 4.0.3 各 1 字节补丁</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-num">13<small> / 13</small></div>
+      <div class="kpi-label">4.0.3 官方中文四词命中</div>
+      <div class="kpi-note">你好 4/4 · 咖啡 3/3 · 水饺 3/3 · 豪猪 3/3</div>
+    </div>
+    <div class="kpi amber">
+      <div class="kpi-num">2<small> / 4 词</small></div>
+      <div class="kpi-label">3.0.5 社区中文可用</div>
+      <div class="kpi-note">蛋卷 2/2 · 魔镜 2/3；可莉可莉 0/3 · 派蒙 0/2</div>
+    </div>
+    <div class="kpi ink">
+      <div class="kpi-num">185<small> / 200</small></div>
+      <div class="kpi-label">单条独立复测命中</div>
+      <div class="kpi-note">交付 186 修正 1 条误报 → 185</div>
+    </div>
+  </div>
+
+  <!-- ===== Method ===== -->
+  <div class="method">
+    <span><b>设备</b> LX06（armv7l Cortex-A53，glibc 2.25，RAM ~116 MB，/data 余 1.7 MiB）· open-xiaoai 现行 kws 未改动</span>
+    <span><b>方法</b> pvload 每条 wav 独立进程 · 16 kHz 单声道 512 帧 · sensitivity 0.5 · ≥0 记 HIT</span>
+    <span><b>样本</b> TTS 多音色正样本；交付包 166 文件 SHA-256 全匹配 · 77 run 全量重跑 0 差异</span>
+  </div>
+
+  <!-- ===== Tables ===== -->
+  <div class="cols">
+    <div>
+      <h2><span class="bar"></span>激活绕过：三版 arm32 库<em>单点补丁 · 走成功路径</em></h2>
+      <table style="table-layout: fixed;">
+        <colgroup><col style="width:20%"><col style="width:14%"><col style="width:29%"><col style="width:37%"></colgroup>
+        <thead>
+          <tr><th>版本 / 库大小</th><th>指令地址</th><th>指令：原 → 改后</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="word">1.9.5 <span class="eng v19">原版</span></td><td class="mono">—</td><td class="mono" style="white-space:normal">57,592 B · 0 差异</td><td class="time" style="white-space:normal">免 Key（API 无 key 参数）· 纯离线</td></tr>
+          <tr><td class="word">3.0.5 <span class="eng v3">补丁</span></td><td class="mono">0xC780</td><td class="mono">e1a0a000 → e3a0a000</td><td class="time" style="white-space:normal"><code>mov r10,r0 → mov r10,#0</code>（1B @0xC783）</td></tr>
+          <tr><td class="word">4.0.3 <span class="eng v4">补丁</span></td><td class="mono">0xE494</td><td class="mono">e1a05000 → e3a05000</td><td class="time" style="white-space:normal"><code>mov r5,r0 → mov r5,#0</code>（1B @0xE497）</td></tr>
+          <tr><td class="word">2.2.1 <span class="eng v19">glibc</span></td><td class="mono">verneed</td><td class="mono" style="white-space:normal">2.28 → 2.4 克隆</td><td class="time" style="white-space:normal">可加载，但两词是 v3.0.0 格式 → 用不上</td></tr>
+        </tbody>
+      </table>
+      <div class="note">
+        交付包做法保留许可校验调用、只清返回值：init 仍联网，日志留 <b>[ERROR] Forbidden</b>，离线有超时延迟。常驻监听建议改成<b>跳过调用</b>：3.0.5 把 <span class="mono">0xC778: bl 0x9ae8 → mov r0,#0</span>（4B，sha <span class="mono">69a51f69…</span>），4.0.3 同理改 <span class="mono">0xE48C: bl 0x7834</span>。库 NEEDED 仅 <span class="mono">libc / libm / libpthread</span>（LX06 自带），无需额外依赖库。
+      </div>
+
+      <div class="box tint" style="margin-top:2.8mm;">
+        <div class="box-title">体积与设备余量 <span>4.0.3 中文全套 ≈ 1.13 MiB</span></div>
+        <div class="kv"><span>库大小（1.9.5 / 3.0.5 / 4.0.3）</span><span><b>57.6</b> / <b>145.7</b> / <b>183.1 KB</b></span></div>
+        <div class="kv"><span>模型参数（中 / 英 .pv）</span><span><b>963 KiB</b>（3.0/4.0 中文同尺寸）</span></div>
+        <div class="kv"><span>全套 = 库 + 模型 + 4 词 + loader</span><span><b>1.13 MiB</b>（3.0.5 1.10 · 1.9.5 1.01）</span></div>
+        <div class="kv"><span>/data 余 1.7 MiB（86% 已用）· /tmp 54 MiB（占 RAM）</span><span>播歌时可用内存 <b>23–26 MB</b></span></div>
+      </div>
+    </div>
+
+    <div>
+      <h2><span class="bar"></span>逐组命中<em>每条 wav 独立进程 · 灵敏度 0.5</em></h2>
+      <div class="box">
+        <div class="box-title">200 条 wav 评测 <span>185 HIT / 15 MISS</span></div>
+        <div class="kv"><span><span class="eng v4">4.0.3</span> 官方中文四词（你好/咖啡/水饺/豪猪）</span><span><span class="hit ok">13/13</span></span></div>
+        <div class="kv"><span><span class="eng v4">4.0.3</span> 英文内置 16 词</span><span><span class="hit mid">40/42</span> <span class="subhit">漏 alexa_slow · ok_google</span></span></div>
+        <div class="kv"><span><span class="eng v3">3.0.5</span> 英文内置 16 词</span><span><span class="hit mid">40/42</span> <span class="subhit">同两条</span></span></div>
+        <div class="kv"><span><span class="eng v3">3.0.5</span> hi-moss（v3.0.0）</span><span><span class="hit ok">3/3</span></span></div>
+        <div class="kv"><span><span class="eng v3">3.0.5</span> 社区中文四词</span><span><span class="hit mid">4/10</span> <span class="subhit">2/4 词可用</span></span></div>
+        <div class="kv"><span><span class="eng v3">3.0.5</span> hey-pipi · hey-pee-dar</span><span><span class="hit mid">3/3</span> · <span class="hit mid">4/5</span></span></div>
+        <div class="kv"><span><span class="eng v19">1.9.5</span> 英文 15 词 × 2 平台</span><span><span class="hit mid">39/40</span> <span class="subhit">×2 · 仅 grapefruit2 漏</span></span></div>
+        <div class="kv"><span>neg2 交叉 · neg1 旧格式 v1.5.0</span><span><span class="hit bad">0/2</span> · <span class="hit bad">2 LOAD_ERR</span></span></div>
+      </div>
+
+      <div class="box" style="margin-top:2.6mm;">
+        <div class="box-title">自测负样本 <span>3.0.5 · 8 音色 TTS</span></div>
+        <div class="kv"><span>中性英文长段 ≈ 5.5 分钟</span><span>hey-pipi <b>0</b> · hey-pee-dar <b>0</b></span></div>
+        <div class="kv"><span>「Hey Peppa」6/8 ·「Pippa」4/4 ·「People」1/4 ·「Pepper」1/4</span><span>hey-pipi <b>过宽</b></span></div>
+        <div class="kv"><span>「Hey Peter」1/4</span><span>hey-pee-dar 偶发</span></div>
+        <div class="note" style="margin-top:1.2mm;">正样本：hey-pipi 6/8 + 交付 3/3；hey-pee-dar <b>8/8</b> + 交付 4/5 → <b>hey-pee-dar 更稳</b>。4.0.3 官方中文词尚未做负样本 / 播歌误触实测。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 中文词逐词 ===== -->
+  <h2 style="margin-top:3mm;"><span class="bar"></span>中文词逐词对照<em>单条独立进程 · 交付 CSV 修正 1 条误报</em></h2>
+  <div class="cards">
+    <div class="box">
+      <div class="box-title">4.0.3 官方中文四词 <span>13 / 13 · 4/4 词可用</span></div>
+      <div class="kv"><span><b>你好</b> <span class="hit ok">4/4</span></span><span class="subhit" style="white-space:normal">nihao_slow · nihao_twice · tts2 ×2 · 高频词，误触风险高</span></div>
+      <div class="kv"><span><b>咖啡</b> <span class="hit ok">3/3</span></span><span class="subhit" style="white-space:normal">kafei · kafei2 · kafei_slow</span></div>
+      <div class="kv"><span><b>水饺</b> <span class="hit ok">3/3</span></span><span class="subhit" style="white-space:normal">shuijiao · shuijiao2 · shuijiao_slow · <b style="color:#166534">推荐</b></span></div>
+      <div class="kv"><span><b>豪猪</b> <span class="hit ok">3/3</span></span><span class="subhit" style="white-space:normal">haozhu · haozhu_slow · haozhu2 · <b style="color:#166534">推荐</b></span></div>
+    </div>
+    <div class="box">
+      <div class="box-title">3.0.5 社区中文四词 <span>4 / 10 · 2/4 词可用</span></div>
+      <div class="kv"><span><b>蛋卷</b> <span class="hit ok">2/2</span></span><span class="subhit" style="white-space:normal">danjuan · danjuan2 · 可用</span></div>
+      <div class="kv"><span><b>魔镜</b> <span class="hit mid">2/3</span></span><span class="subhit" style="white-space:normal">漏 mojing；mojing2 · mojingmojing 命中 · 勉强</span></div>
+      <div class="kv"><span><b>可莉可莉</b> <span class="hit bad">0/3</span></span><span class="subhit" style="white-space:normal">交付记 1/3 系同进程状态残留误报 · 复验 8 次全 MISS</span></div>
+      <div class="kv"><span><b>派蒙</b> <span class="hit bad">0/2</span></span><span class="subhit" style="white-space:normal">paimon · paimon2 均 MISS · 样本不足</span></div>
+    </div>
+  </div>
+
+  <!-- ===== Conclusion ===== -->
+  <div class="concl">
+    <h2><span class="bar"></span>结论、复验修正与 GitHub 留档</h2>
+    <div class="cards">
+      <div class="card">
+        <h3>高版本更好用：4.0.3 是唯一官方中文全命中</h3>
+        <p>官方中文四词 <b>13/13</b>，库只比 3.0.5 大 37 KiB；部署首选 <b>4.0.3 + 水饺 / 豪猪</b>，灵敏度 0.4–0.5。</p>
+      </div>
+      <div class="card warn">
+        <h3>复验修正：可莉可莉 1 条误报</h3>
+        <p>交付 CSV 记 <code>HIT frames=24</code> 实为 pvload 同进程多 wav 状态残留；独立进程 8 次全 MISS → 社区中文按 <b>2/4 词</b>，总命中 186 → <b>185/200</b>。</p>
+      </div>
+      <div class="card dark">
+        <h3>1.9.5 赢在免 Key，但只适合试验</h3>
+        <p>零改动 57.6 KB 库即跑，39/40；但 15 个全是 alexa / hey google / computer 等通用英文词，播歌与日常对话误触风险高。</p>
+      </div>
+      <div class="card">
+        <h3>限制与后续</h3>
+        <p>正样本均为 TTS；4.0.3 中文缺负样本与播歌实测；/data 仅余 1.7 MiB 需规划；常驻监听建议改用 skip-license 补丁。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Footer ===== -->
+  <div class="foot">
+    <div><b>wakeup-free</b> · github.com/joe12801/wakeup-free · 明细 <b>docs/lx06-arm32-ppn.md</b> · 交付包独立复验（2026-12-19）</div>
+    <div>离线实测 · <a href="index.html">首页</a> · 2026-12-18</div>
+  </div>
+
+</div>
+</body>
+</html>
