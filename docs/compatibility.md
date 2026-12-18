@@ -29,10 +29,12 @@
 | `zh_wakewords` v4 | 4.0.3 | Windows x64 | 需配合 4.0.3 绕过库 | ✅ 可用（已实测「你好豆包」） |
 | `porcupine_3.0.5_windows_bypass` | pvporcupine 3.0.5 | Windows x64 | 激活绕过（6 字节） | ✅ 新增：小华佗 4/4、你好北北 4/4、助手 3/4；内置 16 英文词 4/4 |
 | `porcupine_3.0.5_raspberry-pi-aarch64_bypass` | pvporcupine 3.0.5 | Linux aarch64 · cortex-a53-aarch64 | 激活绕过（4 字节） | ✅ 新增（206 实机）：派蒙 4/4、魔镜 4/4、蛋卷 2/4、可莉可莉 1/4（0.7 灵敏度 4/4） |
-| `zh_wakewords` v3 | pvporcupine 3.0.5 | Windows / 树莓派 aarch64 | 需配合上面两个 3.0.5 补丁库 | ✅ 可用；linux x86_64 的 `派蒙派蒙` 未做补丁/未测 |
+| `zh_wakewords` v3 | pvporcupine 3.0.5 | Windows / 树莓派 aarch64 | 需配合上面两个 3.0.5 补丁库 | ✅ 可用；linux x86_64 的 `派蒙派蒙` 已实测（3.0.5 Linux 补丁 + `zh_v3.0`）：单念 5/7、句内 2/3、负例 0/15 |
 | `zh_wakewords` v2.2 | 2.2.1 | Windows | 配 2.2.1 绕过库 | ✅ 可用（已实测「小七」xiaoqi） |
 | `legacy/porcupine_2.2.x_raspberry-pi_patched` | 2.2.x | 树莓派 | 仅过期（4 字节 `beq→b`） | ❌ 被服务端激活拒绝 |
 | `legacy/porcupine_2.2.x_windows_patched` | 2.2.x | Windows | 仅过期（6 字节 `je→jmp`） | ❌ 同上，已被 activation_bypass 取代 |
+| `porcupine_linux_x86_64_bypass`（新增，2026-12-18） | 2.2.1 / 3.0.5 / 4.0.3 | Linux x86_64 | 激活绕过（6 字节 / 版本） | ✅ jd81（Debian 13 x86_64）：2.2.1 `INIT_OK 2.2.0`、3.0.5 `INIT_OK 3.0.0`、4.0.3 `INIT_OK 4.0.0`；Hey GLaDOS / 派蒙派蒙 / 官方中文 v4 四词均命中 |
+| 第三方 10 个 `.ppn`（Windows / Android / Linux x86_64 / Linux aarch64） | 2.2.1 / 3.0.5 | 多平台 | 配合对应平台补丁库 | ✅ 10 个中 9 个至少一个平台可用（Windows 3 + Linux x86_64 1 + Linux aarch64 5，其中 keyword 两文件相同）；仅 macOS v3.0.0 那个未测。详见 [ppn-thirdparty-10-linux.md](ppn-thirdparty-10-linux.md) |
 
 ## 2. 真实语音命中记录
 
@@ -90,6 +92,16 @@
 - 原版 sha256 `bd56af3b…` → 补丁 `7724adcc…`；原版 create 抛 `PorcupineInvalidArgumentError`（stderr `[ERROR] Forbidden`），补丁后 `CREATE_OK ... version=2.1.0`。
 - `apply_pi210.sh` 四路径（幂等跳过 / 备份+替换 / sha 变化 / 版本不匹配守卫拒绝）实测通过；2.1.0 仅 a53 aarch64，a72/a76 与 Windows 2.1.0 未做。
 
+### 2.8 第三方 10 个 `.ppn` 全平台补测 + Linux x86_64/aarch64（2026-12-18，详见 [ppn-thirdparty-10-linux.md](ppn-thirdparty-10-linux.md)）
+
+- **Linux x86_64 新补丁**：2.2.1 `0xb5bf` / 3.0.5 `0xf3df` / 4.0.3 `0x1824c` 各改 6 字节，jd81 真机全部 `INIT_OK`（2.2.0 / 3.0.0 / 4.0.0）。
+- **jd81 x86_64**：`hey-glad-os_en_linux_v2_2_0.ppn` 正例单词 4/5、句内 4/6，但 `Hey Gladis/Gladys/Glad OS` 全部误触（3/3）；`派蒙派蒙_zh_linux_v3_0_0.ppn`（3.0.5 + `zh_v3.0`）单念 5/7、句内 2/3、负例 0/15；官方中文 Linux v4 四词（4.0.3 + `zh_v4.0`，70 条 TTS）：你好 7/7、咖啡 6/7、水饺 7/7、豪猪 7/7，句内 5/6、4/6、6/6、6/6，四词交叉 0 误触。
+- **jd73 aarch64（Neoverse-N1，CPU part `0xd0c`，需把 `_util.py` 的 CPU part 判断回退到 cortex-a53-aarch64 后加载树莓派补丁库）**：
+  - `keyword.ppn` / `keyword_linux.ppn`（字节相同，树莓派 aarch64 v2.2.0，韩文「도깨비야」）：2.2.1 + `ko_v2.2` 加载成功，单念 3/3、句内 9/9、负例 0/8；`깨비야` 单独也触发 3/3。
+  - `hey-pipi.ppn`（树莓派 aarch64 v3.0.0）与 `hey-pee-dar.ppn`、`EduPin.ppn`：2.2.1 报 `3.0.0 vs 2.2.0`；**3.0.5 aarch64 补丁加载成功**。`Hey PiPi` 5/5 / 句内 4/4，但 Hey Pippi/Pippy/Peepy/P. D./Peedee 全误触（2/2）；`Hey Pee Dar` 5/5、句内 4/4、负例 0/16；`EduPin` 5/5、`Hey EduPin` 5/5、韩文拼读 2/2，近音 `EduPing`/`Eh doo pin` 2/2 误触。
+  - 对照：`hey-glad` 在 aarch64 3.0.5 报平台不符；`hey-pipi/peedar/EduPin` 在 x86_64 3.0.5 也报平台不符。
+- **矩阵**：Windows 3（Wakeup、Hey-Loki、keyword_windows）+ Linux x86_64 1（hey-glad）+ Linux aarch64 5（keyword、keyword_linux、hey-pipi、hey-pee-dar、EduPin）= **9/10 可用**；仅 `Hello-My-Car_en_mac_v3_0_0.ppn`（macOS v3.0.0）未测。
+
 ## 3. 已知限制
 
 1. **只测了合成语音**（TTS 念出唤醒词），真人麦克风在距离/噪声下的灵敏度、误唤醒率未系统测试。
@@ -105,6 +117,10 @@
 11. **google 家族三词互触**：`MOSS_all` 里 `google` / `hey-google` / `hi-google` 互相触发（词都含 google），同时启用会一次喊出多个命中，建议只留一个；官方 v2.1/v2.2/v3/v4 的 `google` 组合同理。
 12. **`wakeword_windows.zip` 原版脚本**缺 4.0.x 的 `requests` 占位（没装 requests 时 4.0.3 预设崩）；仓库版 `wakeword_win.py` 已修，zip 原件保持交付原样。
 13. **2.1.0 补丁只做了 cortex-a53-aarch64**（206 实测）；a72/a76 aarch64 与 Windows 2.1.0 未做。2.2.x / 3.0.5 / 4.0.3 的 32 位 ARM 库仍只有过期补丁。
+14. **Linux x86_64 补丁只做了 2.2.1 / 3.0.5 / 4.0.3 三个版本**（amd64），其他版本/架构未做；4.0.3 Linux wheel 的 Python 封装需要 `requests`。
+15. **通用 aarch64 机器（如 Neoverse-N1 `0xd0c`）**跑树莓派补丁库：需把 `pvporcupine/_util.py` 中 `_pv_linux_machine()` 对未知 CPU part 的 `raise NotImplementedError` 改成 `return 'cortex-a53-aarch64'`，真机/树莓派无需改。
+16. **第三方词误触**：`hey-glad`（Hey Gladis/Gladys/Glad OS 全中）、`hey-pipi`（Hey Pippi/Pippy/Peepy/P. D./Peedee 全中）、`EduPin`（EduPing）、`keyword`（깨비야）区分度差或含子串误触，正式使用前请叠加上下文/二次校验。
+17. **`Hello-My-Car_en_mac_v3_0_0.ppn`** 是 macOS 平台 v3.0.0，尚未做 macOS 补丁库、无 macOS 真机；可后续用 GitHub Actions `macos-*` runner 补测。
 
 ## 4. 复现命令
 

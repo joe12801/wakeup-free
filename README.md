@@ -13,6 +13,7 @@
 - **aarch64 Linux / 树莓派 64 位（A53）**：`packages/porcupine_2.2.x_activation_bypass/`（pvporcupine 2.2.1 + 补丁 `.so`，真实语音已验证命中 Hi Moss）；v4 词用 `packages/porcupine_4.0.3_raspberry-pi-aarch64_bypass/`（官方 20 个树莓派词全部 4/4）；v2.1.0 旧词用 `packages/porcupine_2.1.0_raspberry-pi-aarch64_bypass/`（2026-12-18 新增，4 字节补丁，16 个官方旧词全 4/4）。
 - **MOSS_all 树莓派英文合集**：`packages/MOSS_all/` —— 8 个 v2.2 词（hi-moss / Hello-Kitty / hi-ada / hi-amy / hi-lisa / hi-google / hey-google / google）+ `variants/`（hi-moss B/C、v3.0.0 用 3.0.5、16 个 v2.1 旧词用 2.1.0）；全部实测 4/4、负样本 0。⚠️ `google` 三词互相触发，**只启用一个**。详见 [`docs/moss.md`](docs/moss.md)。
 - **官方多语言合集**：`packages/official_ppn_2026-12-18/` —— 48 个 Windows v4 词（9 种语言）+ 20 个树莓派 v4 词；Windows 实测 48/48 加载、42 词全音色命中（6 词部分命中），树莓派 20/20 全 4/4，负样本 0 误触。详见 [`docs/official-ppn.md`](docs/official-ppn.md)。
+- **Linux x86_64**：`packages/porcupine_linux_x86_64_bypass/` —— pvporcupine 2.2.1 / 3.0.5 / 4.0.3 三个版本的 Linux x86_64 原生库激活绕过（每条 6 字节），jd81 真机实测：Hey GLaDOS（v2.2.0）、派蒙派蒙（v3.0.0）、官方中文 v4 四词（你好/咖啡/水饺/豪猪）全部加载并命中。第三方 10 个 `.ppn` 在 Windows / Android / Linux x86_64 / Linux aarch64 全矩阵见 [`docs/ppn-thirdparty-10-linux.md`](docs/ppn-thirdparty-10-linux.md)（10 个里 9 个可用，仅 macOS 那个未测）。
 - **中文唤醒词**：`.ppn` 收集在 `packages/zh_wakewords/`；v4 走 4.0.3 引擎，v2.2 走 2.2.1 引擎，v3 走 3.0.5 引擎（2026-12-18 已做 3.0.5 激活绕过：Windows + aarch64 a53，4.0.3 补充 aarch64 a53）。全部词逐个实测结果见 [`docs/wakeword-test-report.md`](docs/wakeword-test-report.md)，一页汇报版见 [`docs/wakeword-test-report.html`](docs/wakeword-test-report.html)。另有外部提供的 WinAssistant 中文词「小智」（Windows 平台 v3.0.0，未收录进仓库）实测：[`docs/winassistant-xiaozhi-ppn.md`](docs/winassistant-xiaozhi-ppn.md) —— Windows 3.0.5 下 7 音色单念 7/7、句内 2/2；文件属 Windows 平台，**CC10（Android 2.2.1）/ 206（aarch64 3.0.5）均因平台/版本不符无法直接加载**。另有外部提供的 VoiceXiaoai（语音小爱）自带 `Wakeup.ppn`（Windows 平台 v3.0.0，未收录）：唤醒词为 **「你好小爱」**，Windows 3.0.5 下 7 音色单念 7/7、句内 8/8，近音「你好小艺 / 你好小艾 / 你好小海」误触（3/3、3/3、1/3）；原程序自带 3.0.0 库 + 内置 key 已 `Forbidden`，CC10/206 不可用。详见 [`docs/voicexiaoai-wakeup-ppn.md`](docs/voicexiaoai-wakeup-ppn.md)。
 - **32 位 ARM（LX06 等 armv7l，glibc 2.25）**：**暂不可用** —— 2.2.x 的 32 位库只有过期补丁、没有激活绕过，且依赖 `GLIBC_2.28`。
 
@@ -37,9 +38,10 @@
 | `MOSS_all`（variants v3.0.0 / old v2.1） | 3.0.5 / 2.1.0 | Linux aarch64 a53 | 配 3.0.5 / 新 2.1.0 补丁库 | ✅ hi-moss v3 4/4；16 个 v2.1 官方词 16/16 全 4/4 |
 | `MOSS_all`（arm11/a53/a7/a72 32 位） | pvporcupine 2.2.x | 32 位 ARM | ❌ 仅过期补丁，激活绕过未做 | ❌ 不可用；且需 GLIBC_2.28，LX06 只有 2.25 |
 | `zh_wakewords` v4 | pvporcupine 4.0.3 | Windows x64 | 需配合 4.0.3 绕过库 | ✅ 可用（`wakeword_windows` 已实测「你好豆包」） |
-| `zh_wakewords` v3 | pvporcupine 3.0.5 | Windows / 树莓派 aarch64 | 需配合 3.0.5 补丁库 | ✅ 可用；`派蒙派蒙`（linux x86_64）未做补丁/未测 |
+| `zh_wakewords` v3 | pvporcupine 3.0.5 | Windows / 树莓派 aarch64 / Linux x86_64 | 需配合 3.0.5 补丁库（Linux x86_64 用 `porcupine_linux_x86_64_bypass`） | ✅ 可用；`派蒙派蒙`（linux x86_64，3.0.5 补丁 + `zh_v3.0`）已实测：单念 5/7、句内 2/3、负例 0/15 |
 | `zh_wakewords` v2.2 | pvporcupine 2.2.1 | Windows | 配 2.2.1 绕过库 | ✅ 可用（小七 4/4、andrew 3/4） |
 | `legacy/porcupine_2.2.x_*_patched` | pvporcupine 2.2.x | — | 仅过期补丁 | ❌ 历史版本，已被 activation_bypass 取代 |
+| `porcupine_linux_x86_64_bypass`（新增） | pvporcupine 2.2.1 / 3.0.5 / 4.0.3 | Linux x86_64 | 激活绕过（每个版本 6 字节） | ✅ jd81 真机：Hey GLaDOS（v2.2.0）、派蒙派蒙（v3.0.0）、官方中文 v4 四词（v4.0.0）均加载并命中 |
 
 详细实测记录见 [`docs/compatibility.md`](docs/compatibility.md)。
 
@@ -63,6 +65,7 @@ wakeup-free/
 │  ├─ winassistant-xiaozhi-ppn.md   # ★ WinAssistant 中文词「小智」验证（Windows v3.0.0）
 │  ├─ voicexiaoai-wakeup-ppn.md     # ★ VoiceXiaoai 中文词「你好小爱」验证（Windows v3.0.0）
 │  ├─ voicexiaoai-wakeup-report.html # ★ 一页汇报：VoiceXiaoai「你好小爱」验证（A4 单页）
+│  ├─ ppn-thirdparty-10-linux.md    # ★ 第三方 10 个 ppn 全平台实测 + Linux x86_64/aarch64 补全（2026-12-18）
 │  └─ zh-wakewords.md               # 中文 .ppn 清单
 ├─ packages/
 │  ├─ wakeword_windows/             # ★ Windows 直接跑：wakeword_win.py + engines(2.2.1/3.0.5/4.0.3) + ppn(8 个) + tts 样本(26 条)
@@ -73,6 +76,7 @@ wakeup-free/
 │  ├─ porcupine_3.0.5_windows_bypass/      # 3.0.5 Windows DLL 绕过（v3 词用）
 │  ├─ porcupine_3.0.5_raspberry-pi-aarch64_bypass/  # 3.0.5 树莓派 aarch64 a53 .so 绕过（v3 Pi 词用）
 │  ├─ porcupine_4.0.3_raspberry-pi-aarch64_bypass/  # 4.0.3 树莓派 aarch64 a53 .so 绕过（v4 Pi 词用）
+│  ├─ porcupine_linux_x86_64_bypass/      # ★ Linux x86_64 2.2.1 / 3.0.5 / 4.0.3 激活绕过库 + apply_linux.sh
 │  ├─ MOSS_all/                     # 树莓派 8 个英文词 + variants + 6 架构库 + 脚本 + wav
 │  ├─ zh_wakewords/                 # 中文 .ppn（v2.2 / v3 / v4）与 params_zh
 │  └─ legacy/                       # 早期的「仅过期」补丁包（留档）
