@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>新包复测汇报 · MOSS_all + wakeword_windows · wakeup-free</title>
+<style>
+  @page { size: A4 portrait; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #e8ecf1; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif;
+    color: #0f172a;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .page {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 14px auto;
+    padding: 11mm 12mm 8mm;
+    background: #ffffff;
+    box-shadow: 0 8px 30px rgba(15, 23, 42, .18);
+    display: flex;
+    flex-direction: column;
+    font-size: 9.3pt;
+    line-height: 1.48;
+  }
+  /* ---------- header ---------- */
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding-bottom: 3.6mm;
+    border-bottom: 2.2px solid #0f172a;
+  }
+  .overline {
+    font-size: 6.6pt;
+    letter-spacing: .22em;
+    color: #0d9488;
+    font-weight: 700;
+    text-transform: uppercase;
+    margin-bottom: 1mm;
+  }
+  h1 { margin: 0; font-size: 20.5pt; font-weight: 800; letter-spacing: .01em; }
+  .sub { margin-top: 1.4mm; color: #64748b; font-size: 8.6pt; }
+  .head-right { text-align: right; font-size: 7.6pt; color: #64748b; line-height: 1.6; }
+  .head-right b { color: #0f172a; }
+  .tag {
+    display: inline-block;
+    margin-top: 1.5mm;
+    padding: .5mm 2.2mm;
+    border: 1px solid #cbd5e1;
+    border-radius: 999px;
+    font-size: 6.8pt;
+    color: #334155;
+    background: #f8fafc;
+    text-decoration: none;
+  }
+  .tag.go { border-color: #0d9488; color: #0f766e; background: #f0fdfa; font-weight: 700; }
+  /* ---------- KPI ---------- */
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 3mm;
+    margin-top: 4mm;
+  }
+  .kpi {
+    border: 1px solid #e2e8f0;
+    border-radius: 2.4mm;
+    padding: 3mm 3.2mm 2.8mm;
+    background: #f8fafc;
+    position: relative;
+  }
+  .kpi::before {
+    content: "";
+    position: absolute; left: 0; top: 3mm; bottom: 3mm;
+    width: 3px; border-radius: 3px; background: #0d9488;
+  }
+  .kpi.amber::before { background: #d97706; }
+  .kpi.ink::before { background: #0f172a; }
+  .kpi.red::before { background: #dc2626; }
+  .kpi-num { font-size: 18pt; font-weight: 800; line-height: 1.1; letter-spacing: -.01em; }
+  .kpi-num small { font-size: 9.5pt; font-weight: 700; color: #64748b; }
+  .kpi-label { font-size: 8.1pt; color: #334155; font-weight: 700; margin-top: .8mm; }
+  .kpi-note { font-size: 7.1pt; color: #64748b; margin-top: .2mm; }
+  /* ---------- method strip ---------- */
+  .method {
+    margin-top: 3.6mm;
+    background: #0f172a;
+    color: #e2e8f0;
+    border-radius: 2mm;
+    padding: 2.1mm 3.4mm;
+    font-size: 7.7pt;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1mm 5mm;
+    align-items: center;
+  }
+  .method b { color: #5eead4; font-weight: 700; }
+  /* ---------- sections ---------- */
+  .cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4.5mm;
+    margin-top: 4.2mm;
+  }
+  h2 {
+    margin: 0 0 1.7mm;
+    font-size: 10.1pt;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 1.6mm;
+  }
+  h2 .bar { width: 3px; height: 3.6mm; background: #0d9488; border-radius: 2px; display: inline-block; }
+  h2 em { font-style: normal; font-weight: 500; color: #64748b; font-size: 7.2pt; margin-left: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th {
+    text-align: left;
+    font-size: 6.9pt;
+    color: #64748b;
+    font-weight: 700;
+    padding: 0 1.4mm 1.2mm;
+    border-bottom: 1.2px solid #0f172a;
+    white-space: nowrap;
+  }
+  th:last-child, td:last-child { padding-right: 0; }
+  td {
+    padding: 1.3mm 1.4mm;
+    border-bottom: 1px solid #e8edf2;
+    font-size: 8.5pt;
+    vertical-align: middle;
+  }
+  tr:last-child td { border-bottom: none; }
+  td.word { font-weight: 700; white-space: nowrap; }
+  td.time { color: #64748b; font-size: 7.5pt; white-space: nowrap; }
+  .eng {
+    display: inline-block;
+    padding: .2mm 1.6mm;
+    border-radius: 1mm;
+    font-size: 6.9pt;
+    font-weight: 700;
+    white-space: nowrap;
+    font-family: Consolas, "SFMono-Regular", Menlo, monospace;
+  }
+  .eng.v2 { background: #f1f5f9; color: #475569; }
+  .eng.v3 { background: #ccfbf1; color: #0f766e; }
+  .eng.v4 { background: #e0e7ff; color: #4338ca; }
+  .eng.v21 { background: #fef3c7; color: #92400e; }
+  .hit {
+    display: inline-block;
+    min-width: 10.5mm;
+    text-align: center;
+    padding: .25mm 1.4mm;
+    border-radius: 999px;
+    font-size: 7.4pt;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .hit.ok { background: #dcfce7; color: #166534; }
+  .hit.warn { background: #fef3c7; color: #92400e; }
+  /* ---------- boxes ---------- */
+  .box {
+    border: 1px solid #e2e8f0;
+    border-radius: 2.2mm;
+    padding: 2.7mm 3.2mm;
+    background: #fff;
+  }
+  .box + .box { margin-top: 3mm; }
+  .box.tint { background: #f8fafc; }
+  .box.warnbox { border-color: #fcd34d; background: #fffbeb; }
+  .box-title { font-size: 7.6pt; font-weight: 800; color: #0f172a; margin-bottom: 1mm; display: flex; justify-content: space-between; }
+  .box-title span { color: #0d9488; font-family: Consolas, monospace; font-weight: 700; }
+  .box p { margin: 0; font-size: 7.7pt; color: #334155; line-height: 1.6; }
+  .box code, .card code {
+    font-family: Consolas, "SFMono-Regular", Menlo, monospace;
+    font-size: 7pt;
+    background: #eef2f6;
+    padding: 0 .8mm;
+    border-radius: .8mm;
+    color: #0f172a;
+  }
+  .mono { font-family: Consolas, "SFMono-Regular", Menlo, monospace; font-size: 7.2pt; }
+  .ok-t { color: #166534; font-weight: 700; }
+  .no-t { color: #b45309; font-weight: 700; }
+  /* ---------- conclusion ---------- */
+  .concl { margin-top: 4.2mm; }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 3mm;
+  }
+  .card {
+    border: 1px solid #e2e8f0;
+    border-left: 3px solid #0d9488;
+    border-radius: 0 2mm 2mm 0;
+    padding: 2.5mm 3.2mm;
+    background: #fbfdfd;
+  }
+  .card.warn { border-left-color: #d97706; background: #fffdf8; }
+  .card.dark { border-left-color: #0f172a; background: #f8fafc; }
+  .card h3 { margin: 0 0 1mm; font-size: 8.6pt; font-weight: 800; }
+  .card p { margin: 0; font-size: 7.9pt; color: #334155; line-height: 1.55; }
+  /* ---------- footer ---------- */
+  .foot {
+    margin-top: auto;
+    padding-top: 2.4mm;
+    border-top: 1px solid #cbd5e1;
+    display: flex;
+    justify-content: space-between;
+    font-size: 7.1pt;
+    color: #64748b;
+    gap: 4mm;
+  }
+  .foot b { color: #0f172a; }
+  .foot a { color: #0f766e; text-decoration: none; }
+  @media print {
+    html, body { background: #fff; }
+    .page { margin: 0; box-shadow: none; }
+  }
+  @media screen and (max-width: 860px) {
+    .page { width: 100%; min-height: auto; }
+    .kpis { grid-template-columns: repeat(2, 1fr); }
+    .cols, .cards { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ===== Header ===== -->
+  <div class="head">
+    <div>
+      <div class="overline">Round 2 · MOSS_all &amp; wakeword_windows Retest</div>
+      <h1>新包复测汇报 · 全部唤醒词可用</h1>
+      <div class="sub">MOSS_all.zip（树莓派 8 词 + variants）与 wakeword_windows.zip（Windows 8 词 + 双引擎内置词）逐词逐音色实测</div>
+    </div>
+    <div class="head-right">
+      <div>测试日期 <b>2026-12-18</b></div>
+      <div>Windows x64 · 192.168.2.206 aarch64</div>
+      <div><span class="tag">github.com/joe12801/wakeup-free</span></div>
+      <div><a class="tag go" href="index.html">← 返回首轮汇报（v2.2 / v3 / v4）</a></div>
+    </div>
+  </div>
+
+  <!-- ===== KPI ===== -->
+  <div class="kpis">
+    <div class="kpi">
+      <div class="kpi-num">67<small> / 67</small></div>
+      <div class="kpi-label">用例全部 4/4 命中</div>
+      <div class="kpi-note">268/268 次命中 · wakeword 40 + MOSS 27</div>
+    </div>
+    <div class="kpi ink">
+      <div class="kpi-num">27<small> / 27</small></div>
+      <div class="kpi-label">MOSS_all 全部可用</div>
+      <div class="kpi-note">8 词 + B/C + v3.0.0 + 旧 v2.1 ×16</div>
+    </div>
+    <div class="kpi amber">
+      <div class="kpi-num">0<small> / 536</small></div>
+      <div class="kpi-label">负样本误触</div>
+      <div class="kpi-note">每用例 8 条无关长句 · 中英各 4 音色</div>
+    </div>
+    <div class="kpi red">
+      <div class="kpi-num">16<small> 条</small></div>
+      <div class="kpi-label">google 家族交叉互触</div>
+      <div class="kpi-note">google / hey-google / hi-google 只启用一个</div>
+    </div>
+  </div>
+
+  <!-- ===== Method ===== -->
+  <div class="method">
+    <span><b>样本</b> edge-tts 每词 4 音色（中 Xiaoxiao / Xiaoyi / Yunxi / Yunyang，英 Aria / Jenny / Guy / Christopher），16 kHz 单声道 WAV，前 300 ms 静音</span>
+    <span><b>判定</b> 512 样本 / 帧（32 ms）逐帧喂，任意帧 ≥ 0 记命中，灵敏度 0.5，一次通过未调参</span>
+  </div>
+
+  <!-- ===== Tables ===== -->
+  <div class="cols">
+    <div>
+      <h2><span class="bar"></span>wakeword_windows.zip<em>Windows x64 · 8 个 .ppn + 2 引擎</em></h2>
+      <table>
+        <thead>
+          <tr><th>唤醒词</th><th>引擎</th><th>命中</th><th>首次命中</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="word">小七 xiaoqi</td><td><span class="eng v2">2.2.1</span></td><td><span class="hit ok">4/4</span></td><td class="time">1.15–1.44 s</td></tr>
+          <tr><td class="word">hey google</td><td><span class="eng v2">2.2.1</span></td><td><span class="hit ok">4/4</span></td><td class="time">1.31–1.41 s</td></tr>
+          <tr><td class="word">hi lucy（新增）</td><td><span class="eng v2">2.2.1</span></td><td><span class="hit ok">4/4</span></td><td class="time">1.31–1.47 s</td></tr>
+          <tr><td class="word">你好豆包</td><td><span class="eng v4">4.0.3</span></td><td><span class="hit ok">4/4</span></td><td class="time">1.44–1.66 s</td></tr>
+          <tr><td class="word">你好（官方 v4）</td><td><span class="eng v4">4.0.3</span></td><td><span class="hit ok">4/4</span></td><td class="time">1.15–1.31 s</td></tr>
+          <tr><td class="word">咖啡（官方 v4）</td><td><span class="eng v4">4.0.3</span></td><td><span class="hit ok">4/4</span></td><td class="time">1.06–1.25 s</td></tr>
+          <tr><td class="word">水饺（官方 v4）</td><td><span class="eng v4">4.0.3</span></td><td><span class="hit ok">4/4</span></td><td class="time">1.31–1.44 s</td></tr>
+          <tr><td class="word">豪猪（官方 v4）</td><td><span class="eng v4">4.0.3</span></td><td><span class="hit ok">4/4</span></td><td class="time">1.09–1.31 s</td></tr>
+          <tr><td class="word">内置英文词 ×16</td><td><span class="eng v2">2.2.1</span></td><td><span class="hit ok">16×4/4</span></td><td class="time">1.15–1.60 s</td></tr>
+          <tr><td class="word">内置英文词 ×16</td><td><span class="eng v4">4.0.3</span></td><td><span class="hit ok">16×4/4</span></td><td class="time">1.15–1.60 s</td></tr>
+        </tbody>
+      </table>
+      <div class="box tint" style="margin-top:2.4mm;padding:2mm 2.6mm;">
+        <div class="box-title" style="margin-bottom:.4mm;">交叉互听 <span>0 误触</span></div>
+        <div style="font-size:7.2pt;color:#475569;line-height:1.55;">
+          中文 6 词（小七 / 豆包 / 你好 / 咖啡 / 水饺 / 豪猪）两两互听 <b>120 条</b> + heygoogle ↔ hilucy <b>8 条</b> → 全部 0 命中（含「你好 ↔ 你好豆包」「咖啡 ↔ 水饺」近音词）。
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <h2><span class="bar"></span>MOSS_all.zip<em>206 · aarch64 · cortex-a53（0xd03）</em></h2>
+      <table>
+        <thead>
+          <tr><th>唤醒词</th><th>引擎</th><th>命中</th><th>首次命中</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="word">hi-moss（A / B / C）</td><td><span class="eng v2">2.2.1</span></td><td><span class="hit ok">各 4/4</span></td><td class="time">1.31–1.38 s</td></tr>
+          <tr><td class="word">Hello-Kitty</td><td><span class="eng v2">2.2.1</span></td><td><span class="hit ok">4/4</span></td><td class="time">1.34–1.44 s</td></tr>
+          <tr><td class="word">hi-ada</td><td><span class="eng v2">2.2.1</span></td><td><span class="hit ok">4/4</span></td><td class="time">1.25–1.41 s</td></tr>
+          <tr><td class="word">hi-amy</td><td><span class="eng v2">2.2.1</span></td><td><span class="hit ok">4/4</span></td><td class="time">1.25–1.34 s</td></tr>
+          <tr><td class="word">hi-lisa</td><td><span class="eng v2">2.2.1</span></td><td><span class="hit ok">4/4</span></td><td class="time">1.31–1.50 s</td></tr>
+          <tr><td class="word">hi-google</td><td><span class="eng v2">2.2.1</span></td><td><span class="hit ok">4/4</span></td><td class="time">1.31–1.41 s</td></tr>
+          <tr><td class="word">hey-google</td><td><span class="eng v2">2.2.1</span></td><td><span class="hit ok">4/4</span></td><td class="time">1.31–1.41 s</td></tr>
+          <tr><td class="word">google</td><td><span class="eng v2">2.2.1</span></td><td><span class="hit ok">4/4</span></td><td class="time">1.12–1.22 s</td></tr>
+          <tr><td class="word">hi-moss v3.0.0</td><td><span class="eng v3">3.0.5 补丁</span></td><td><span class="hit ok">4/4</span></td><td class="time">1.31–1.38 s</td></tr>
+          <tr><td class="word">old_v2_1 官方 ×16</td><td><span class="eng v21">2.1.0 新补丁</span></td><td><span class="hit ok">16×4/4</span></td><td class="time">1.15–1.60 s</td></tr>
+        </tbody>
+      </table>
+      <div class="box tint" style="margin-top:2.4mm;padding:2mm 2.6mm;">
+        <div class="box-title" style="margin-bottom:.4mm;">随包自检 <span>test_words.py wav</span></div>
+        <div style="font-size:7.2pt;color:#475569;line-height:1.55;">
+          8 词同载 OK；15 条随包 wav 逐对检测 <b>hit=15 miss=0</b>。
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Findings ===== -->
+  <div class="cols" style="margin-top:3.4mm;">
+    <div class="box warnbox">
+      <div class="box-title">⚠ 发现：zip 原版 wakeword_win.py 缺 requests 占位 <span>仓库版已修</span></div>
+      <p>
+        4.0.3 的 <code>pvporcupine</code> 在 import 时会 <code>import requests</code>；新 zip 脚本把上一版的占位模块弄丢了，
+        没装 requests 的机器上 5 个 4.0.3 预设（<b>doubao / nihao / kafei / shuijiao / haozhu</b>）直接
+        <code>ModuleNotFoundError</code> 崩掉。引擎与词本身没问题（注入占位后全 4/4）。仓库版已补回占位并保留 3.0.5 预设：
+        <span class="ok-t">15 个预设逐个 <code>--wav</code> 验证全 HIT</span>，4 个反例 RC=2。
+      </p>
+    </div>
+    <div class="box">
+      <div class="box-title">新做：pvporcupine 2.1.0 树莓派 aarch64 激活绕过 <span>4 字节</span></div>
+      <p>
+        <code>old_v2_1_official_en/</code> 16 个旧词是 <b>v2.1.0</b> 格式，2.2.1 / 3.0.5 / 4.0.3 都拒载（<i>2.1.0 vs 2.2.0</i>）。
+        新包 <b>porcupine_2.1.0_raspberry-pi-aarch64_bypass</b>：<span class="mono">0x4CFC f3 03 00 2a → f3 03 1f 2a</span>（<code>mov w19, w0 → mov w19, wzr</code>），
+        原 sha <span class="mono">bd56af3b…</span> → 补丁 <span class="mono">7724adcc…</span>；
+        <code>apply_pi210.sh</code> 四条路径实测通过 → <span class="ok-t">16/16 词全 4/4（64/64）</span>。
+      </p>
+    </div>
+  </div>
+
+  <!-- ===== Cross trigger ===== -->
+  <div class="box warnbox" style="margin-top:3mm;">
+    <div class="box-title">⚠ 使用注意：google 家族三词互相触发 <span>8 词两两互听 224 条 → 16 条误触，全来自 google 家族</span></div>
+    <p>
+      <code>google</code> 检测器被 <code>hey-google</code> 与 <code>hi-google</code> 各触发 4 条（共 8 条）；<code>hey-google ↔ hi-google</code> 互相各 4 条。
+      其余 5 词（hi-moss / Hello-Kitty / hi-ada / hi-amy / hi-lisa）听其余词音频 <b>全部 0 误触</b>。
+      <b>建议 <code>google</code> / <code>hey-google</code> / <code>hi-google</code> 只启用其中一个。</b>
+    </p>
+  </div>
+
+  <!-- ===== Conclusion ===== -->
+  <div class="concl">
+    <h2><span class="bar"></span>结论</h2>
+    <div class="cards">
+      <div class="card">
+        <h3>两个新包全部唤醒词可用</h3>
+        <p>67 个用例（wakeword_windows 40 + MOSS_all 27）全部 <b>4/4</b> 命中；负样本 536 条 0 误触；v2.1.0 旧词靠本轮新补丁首次可跑。</p>
+      </div>
+      <div class="card warn">
+        <h3>用新 zip 前先处理两件事</h3>
+        <p>① <code>wakeword_win.py</code> 用仓库修复版（或 <code>pip install requests</code>）；② google 三词只留一个。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Footer ===== -->
+  <div class="foot">
+    <div><b>wakeup-free</b> · github.com/joe12801/wakeup-free · 明细 <b>docs/moss-ww-report.md</b> · <a href="index.html">首轮汇报</a></div>
+    <div>离线测试 · 不联网 · 无需有效 AccessKey · 2026-12-18</div>
+  </div>
+
+</div>
+</body>
+</html>

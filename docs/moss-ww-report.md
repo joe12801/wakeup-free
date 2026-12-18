@@ -1,5 +1,7 @@
 # MOSS_all + wakeword_windows 新包实测（2026-12-18）
 
+> 一页汇报版：[`moss-ww-report.html`](moss-ww-report.html)（已发布到 https://joe12801.github.io/wakeword-report/moss-ww-report.html ）
+
 > 范围：`MOSS_all.zip`（树莓派 8 词 + 3 个 variants + 16 个旧 v2.1 官方词）与 `wakeword_windows.zip`（Windows 8 个 `.ppn` + 2.2.1 / 4.0.3 各自 16 个内置英文词）逐词逐音色实测。
 > 结论：
 >
