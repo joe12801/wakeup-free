@@ -16,7 +16,7 @@
 - **Linux x86_64**：`packages/porcupine_linux_x86_64_bypass/` —— pvporcupine 2.2.1 / 3.0.5 / 4.0.3 三个版本的 Linux x86_64 原生库激活绕过（每条 6 字节），jd81 真机实测：Hey GLaDOS（v2.2.0）、派蒙派蒙（v3.0.0）、官方中文 v4 四词（你好/咖啡/水饺/豪猪）全部加载并命中。第三方 10 个 `.ppn` 在 Windows / Android / Linux x86_64 / Linux aarch64 全矩阵见 [`docs/ppn-thirdparty-10-linux.md`](docs/ppn-thirdparty-10-linux.md)（10 个里 9 个可用，仅 macOS 那个未测）。
 - **Android**：`packages/porcupine_android_bypass/` —— pvporcupine Android 2.2.1（`armeabi-v7a`，1 字节）/ 4.0.2（`arm64-v8a`，3 字节）两个激活绕过库；两台 MI 5s Plus 实测：第三方合集 512 个 `.ppn` 里仅 4 个官方中文 Android v4 词（你好 / 咖啡 / 水饺 / 豪猪）可加载，TTS 命中与 Linux x86_64 一致；第三方 10 个 `.ppn` 在 Android 2.2.1 / 4.0.2 均 10/10 平台不符。详见 [`docs/ppn-android.md`](docs/ppn-android.md)。
 - **中文唤醒词**：`.ppn` 收集在 `packages/zh_wakewords/`；v4 走 4.0.3 引擎，v2.2 走 2.2.1 引擎，v3 走 3.0.5 引擎（2026-12-18 已做 3.0.5 激活绕过：Windows + aarch64 a53，4.0.3 补充 aarch64 a53）。全部词逐个实测结果见 [`docs/wakeword-test-report.md`](docs/wakeword-test-report.md)，一页汇报版见 [`docs/wakeword-test-report.html`](docs/wakeword-test-report.html)。另有外部提供的 WinAssistant 中文词「小智」（Windows 平台 v3.0.0，未收录进仓库）实测：[`docs/winassistant-xiaozhi-ppn.md`](docs/winassistant-xiaozhi-ppn.md) —— Windows 3.0.5 下 7 音色单念 7/7、句内 2/2；文件属 Windows 平台，**CC10（Android 2.2.1）/ 206（aarch64 3.0.5）均因平台/版本不符无法直接加载**。另有外部提供的 VoiceXiaoai（语音小爱）自带 `Wakeup.ppn`（Windows 平台 v3.0.0，未收录）：唤醒词为 **「你好小爱」**，Windows 3.0.5 下 7 音色单念 7/7、句内 8/8，近音「你好小艺 / 你好小艾 / 你好小海」误触（3/3、3/3、1/3）；原程序自带 3.0.0 库 + 内置 key 已 `Forbidden`，CC10/206 不可用。详见 [`docs/voicexiaoai-wakeup-ppn.md`](docs/voicexiaoai-wakeup-ppn.md)。
-- **32 位 ARM（LX06 等 armv7l，glibc 2.25）**：✅ **已实测可用**（2026-12-18 测试 / 12-19 独立复验）—— `pvporcupine 1.9.5` arm32 cortex-a53 原版**免 Key**（0 改动，15 英文内置词 39/40 ×2 平台）；`3.0.5` / `4.0.3` arm32 cortex-a53 库各打 **1 字节**激活绕过（`0xC783` / `0xE497`，`mov rX, r0 → mov rX, #0`）；**4.0.3 官方中文四词（你好/咖啡/水饺/豪猪）13/13**，3.0.5 社区中文四词仅 2/4 词可用，3.0.5 内置英文 16 词 40/42。2.2.1 arm32 库需 GLIBC_2.28（改 verneed 后可加载，但只认 2.x 词，第 4 组两词实为 v3.0.0 格式）。详见 [`docs/lx06-arm32-ppn.md`](docs/lx06-arm32-ppn.md)。
+- **32 位 ARM（LX06 等 armv7l，glibc 2.25）**：✅ **已实测可用**（2026-12-18 测试 / 12-19 独立复验）—— `pvporcupine 1.9.5` arm32 cortex-a53 原版**免 Key**（0 改动，15 英文内置词 39/40 ×2 平台）；`3.0.5` / `4.0.3` arm32 cortex-a53 库各打 **1 字节**激活绕过（`0xC783` / `0xE497`，`mov rX, r0 → mov rX, #0`）；**4.0.3 官方中文四词（你好/咖啡/水饺/豪猪）13/13**，3.0.5 社区中文四词仅 2/4 词可用，3.0.5 内置英文 16 词 40/42。2.2.1 arm32 库需 GLIBC_2.28（改 verneed 后可加载，但只认 2.x 词，第 4 组两词实为 v3.0.0 格式）。详见 [`docs/lx06-arm32-ppn.md`](docs/lx06-arm32-ppn.md)。**2026-12-19 已实机接入**：LX06 小智项目的唤醒词从 sherpa-onnx「小智小智 / 你好小智」换成 Porcupine 官方内置 **hey google**（3.0.5 arm32 skip-license 版 + 新写 `pv_gate` 守护 + 改 `gate.sh`，正样本 10/10、误触 0，真实外放唤醒通过），源码、预编译文件与部署/回滚说明见 [`lx06_heygoogle/`](lx06_heygoogle/README.md)。
 
 ## 兼容性总表
 
@@ -74,6 +74,7 @@ wakeup-free/
 │  ├─ lx06-arm32-ppn.md             # ★ LX06 小爱音箱 arm32 实测（1.9.5 免 Key / 3.0.5 / 4.0.3 1 字节绕过，独立复验）
 │  ├─ lx06-arm32-ppn-report.html    # ★ 一页汇报：LX06 arm32 实测（A4 单页）
 │  └─ zh-wakewords.md               # 中文 .ppn 清单
+├─ lx06_heygoogle/                  # ★ LX06 小智项目改唤醒词 hey google：pv_gate.c + gate.sh + prebuilt + 测试数据 + 部署/回滚
 ├─ packages/
 │  ├─ wakeword_windows/             # ★ Windows 直接跑：wakeword_win.py + engines(2.2.1/3.0.5/4.0.3) + ppn(8 个) + tts 样本(26 条)
 │  ├─ official_ppn_2026-12-18/      # ★ 官方 v4 多语言合集：48 Windows + 20 树莓派 ppn + 9 个 params + test_ppn.py
