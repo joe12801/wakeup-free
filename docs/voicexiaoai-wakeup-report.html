@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VoiceXiaoai「你好小爱」唤醒词实测汇报 · wakeup-free</title>
+<style>
+  @page { size: A4 portrait; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #e8ecf1; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif;
+    color: #0f172a;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .page {
+    width: 210mm;
+    min-height: 297mm;
+    height: 297mm;
+    margin: 14px auto;
+    padding: 10mm 12mm 7mm;
+    background: #ffffff;
+    box-shadow: 0 8px 30px rgba(15, 23, 42, .18);
+    display: flex;
+    flex-direction: column;
+    font-size: 9.2pt;
+    line-height: 1.45;
+    overflow: hidden;
+  }
+  /* ---------- header ---------- */
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding-bottom: 3.2mm;
+    border-bottom: 2.2px solid #0f172a;
+  }
+  .overline {
+    font-size: 6.6pt;
+    letter-spacing: .22em;
+    color: #0d9488;
+    font-weight: 700;
+    text-transform: uppercase;
+    margin-bottom: 1mm;
+  }
+  h1 { margin: 0; font-size: 20.5pt; font-weight: 800; letter-spacing: .01em; }
+  .sub { margin-top: 1.3mm; color: #64748b; font-size: 8.4pt; }
+  .head-right { text-align: right; font-size: 7.5pt; color: #64748b; line-height: 1.55; }
+  .head-right b { color: #0f172a; }
+  .tag {
+    display: inline-block;
+    margin-top: 1.4mm;
+    padding: .5mm 2.2mm;
+    border: 1px solid #cbd5e1;
+    border-radius: 999px;
+    font-size: 6.8pt;
+    color: #334155;
+    background: #f8fafc;
+    white-space: nowrap;
+  }
+  .head-links { margin-top: 1.6mm; display: flex; gap: 1.5mm; justify-content: flex-end; flex-wrap: wrap; }
+  .head-links a {
+    display: inline-block; padding: .5mm 2.2mm; border: 1px solid #0d9488; border-radius: 999px;
+    font-size: 6.8pt; color: #0f766e; background: #f0fdfa; font-weight: 700; text-decoration: none;
+  }
+  /* ---------- KPI ---------- */
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 3mm;
+    margin-top: 3.8mm;
+  }
+  .kpi {
+    border: 1px solid #e2e8f0;
+    border-radius: 2.4mm;
+    padding: 2.8mm 3.2mm 2.6mm;
+    background: #f8fafc;
+    position: relative;
+  }
+  .kpi::before {
+    content: "";
+    position: absolute; left: 0; top: 3mm; bottom: 3mm;
+    width: 3px; border-radius: 3px; background: #0d9488;
+  }
+  .kpi.amber::before { background: #d97706; }
+  .kpi.ink::before { background: #0f172a; }
+  .kpi-num { font-size: 18pt; font-weight: 800; line-height: 1.1; letter-spacing: -.01em; }
+  .kpi-num small { font-size: 9.2pt; font-weight: 700; color: #64748b; }
+  .kpi-label { font-size: 8pt; color: #334155; font-weight: 700; margin-top: .7mm; }
+  .kpi-note { font-size: 7pt; color: #64748b; margin-top: .2mm; }
+  /* ---------- method strip ---------- */
+  .method {
+    margin-top: 3.4mm;
+    background: #0f172a;
+    color: #e2e8f0;
+    border-radius: 2mm;
+    padding: 2mm 3.2mm;
+    font-size: 7.6pt;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1mm 5mm;
+    align-items: center;
+  }
+  .method b { color: #5eead4; font-weight: 700; }
+  .method span { white-space: normal; }
+  /* ---------- sections ---------- */
+  .cols {
+    display: grid;
+    grid-template-columns: 1.28fr 1fr;
+    gap: 4.5mm;
+    margin-top: 3.8mm;
+  }
+  h2 {
+    margin: 0 0 1.5mm;
+    font-size: 9.9pt;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 1.6mm;
+  }
+  h2 .bar { width: 3px; height: 3.5mm; background: #0d9488; border-radius: 2px; display: inline-block; }
+  h2 em { font-style: normal; font-weight: 500; color: #64748b; font-size: 7.1pt; margin-left: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  td:last-child, th:last-child { padding-right: 0; }
+  th {
+    text-align: left;
+    font-size: 6.9pt;
+    color: #64748b;
+    font-weight: 700;
+    padding: 0 1.4mm 1.1mm;
+    border-bottom: 1.2px solid #0f172a;
+    white-space: nowrap;
+  }
+  td {
+    padding: 1.45mm 1.4mm;
+    border-bottom: 1px solid #e8edf2;
+    font-size: 8.5pt;
+    vertical-align: middle;
+  }
+  tr:last-child td { border-bottom: none; }
+  td.word { font-weight: 700; white-space: nowrap; }
+  td.time { color: #64748b; font-size: 7.4pt; white-space: nowrap; }
+  .eng {
+    display: inline-block;
+    padding: .2mm 1.6mm;
+    border-radius: 1mm;
+    font-size: 6.9pt;
+    font-weight: 700;
+    white-space: nowrap;
+    font-family: Consolas, "SFMono-Regular", Menlo, monospace;
+  }
+  .eng.v2 { background: #f1f5f9; color: #475569; }
+  .eng.v3 { background: #ccfbf1; color: #0f766e; }
+  .eng.v4 { background: #e0e7ff; color: #4338ca; }
+  .eng.na { background: #f1f5f9; color: #94a3b8; }
+  .hit {
+    display: inline-block;
+    min-width: 10.5mm;
+    text-align: center;
+    padding: .25mm 1.4mm;
+    border-radius: 999px;
+    font-size: 7.3pt;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .hit.ok { background: #dcfce7; color: #166534; }
+  .hit.mid { background: #fef3c7; color: #92400e; }
+  .hit.bad { background: #f1f5f9; color: #64748b; }
+  .subhit { color: #64748b; font-size: 6.8pt; margin-left: 1mm; white-space: nowrap; }
+  /* ---------- boxes ---------- */
+  .box {
+    border: 1px solid #e2e8f0;
+    border-radius: 2.2mm;
+    padding: 2.5mm 3.2mm;
+    background: #fff;
+  }
+  .box + .box { margin-top: 3mm; }
+  .box.tint { background: #f8fafc; }
+  .box-title { font-size: 7.5pt; font-weight: 800; color: #0f172a; margin-bottom: 1mm; display: flex; justify-content: space-between; }
+  .box-title span { color: #0d9488; font-family: Consolas, monospace; font-weight: 700; }
+  .words { font-size: 7.3pt; color: #334155; line-height: 1.62; }
+  .words b { color: #0f172a; font-weight: 600; }
+  .words .sep { color: #cbd5e1; margin: 0 .6mm; }
+  .stat-row { display: flex; align-items: baseline; gap: 2.2mm; margin-top: 1mm; }
+  .stat-row .big { font-size: 14pt; font-weight: 800; color: #166534; line-height: 1; }
+  .stat-row .desc { font-size: 7.8pt; color: #334155; }
+  /* ---------- conclusion ---------- */
+  .concl { margin-top: 3.8mm; }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2.8mm;
+  }
+  .card {
+    border: 1px solid #e2e8f0;
+    border-left: 3px solid #0d9488;
+    border-radius: 0 2mm 2mm 0;
+    padding: 2.3mm 3.2mm;
+    background: #fbfdfd;
+  }
+  .card.warn { border-left-color: #d97706; background: #fffdf8; }
+  .card.dark { border-left-color: #0f172a; background: #f8fafc; }
+  .card h3 { margin: 0 0 .9mm; font-size: 8.4pt; font-weight: 800; }
+  .card p { margin: 0; font-size: 7.8pt; color: #334155; line-height: 1.5; }
+  .card code {
+    font-family: Consolas, "SFMono-Regular", Menlo, monospace;
+    font-size: 6.9pt;
+    background: #eef2f6;
+    padding: 0 .8mm;
+    border-radius: .8mm;
+    color: #0f172a;
+  }
+  /* ---------- footer ---------- */
+  .foot {
+    margin-top: auto;
+    padding-top: 2.2mm;
+    border-top: 1px solid #cbd5e1;
+    display: flex;
+    justify-content: space-between;
+    font-size: 7pt;
+    color: #64748b;
+  }
+  .foot b { color: #0f172a; }
+  .foot a { color: #0f766e; text-decoration: none; font-weight: 700; }
+  @media print {
+    html, body { background: #fff; }
+    .page { margin: 0; box-shadow: none; }
+  }
+  @media screen and (max-width: 860px) {
+    .page { width: 100%; height: auto; min-height: auto; overflow: visible; }
+    .kpis { grid-template-columns: repeat(2, 1fr); }
+    .cols { grid-template-columns: 1fr; }
+    .method { flex-wrap: wrap; gap: 1mm 4mm; }
+    .method span { white-space: normal; }
+  }
+</style>
+</head>
+
+<body>
+<div class="page">
+
+  <!-- ===== Header ===== -->
+  <div class="head">
+    <div>
+      <div class="overline">VoiceXiaoai Wakeup.ppn Test Report</div>
+      <h1>「你好小爱」唤醒词实测</h1>
+      <div class="sub">VoiceXiaoai（语音小爱）· Wakeup.ppn · Windows 平台 Porcupine v3.0.0</div>
+    </div>
+    <div class="head-right">
+      <div>测试日期 <b>2026-12-18</b></div>
+      <div>Windows x64 · 206 aarch64</div>
+      <div class="tag">github.com/joe12801/wakeup-free</div>
+      <div class="head-links">
+        <a href="index.html">← 首页</a>
+        <a href="moss-ww-report.html">新包复测 →</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== KPI ===== -->
+  <div class="kpis">
+    <div class="kpi">
+      <div class="kpi-num">7<small> / 7</small></div>
+      <div class="kpi-label">中文音色单念命中</div>
+      <div class="kpi-note">Xiaoxiao / Xiaoyi / Yunxi 等 7 音色</div>
+    </div>
+    <div class="kpi ink">
+      <div class="kpi-num">8<small> / 8</small></div>
+      <div class="kpi-label">句内唤醒命中</div>
+      <div class="kpi-note">4 句话 × Xiaoxiao + Yunxi</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-num">1<small> 个</small></div>
+      <div class="kpi-label">可用环境组合</div>
+      <div class="kpi-note">Windows x64 + 3.0.5 补丁库（其余均拒）</div>
+    </div>
+    <div class="kpi amber">
+      <div class="kpi-num">3<small> / 3</small></div>
+      <div class="kpi-label">近音误触（需留意）</div>
+      <div class="kpi-note">你好小艺 · 你好小艾；你好小海 1/3</div>
+    </div>
+  </div>
+
+  <!-- ===== Method ===== -->
+  <div class="method">
+    <span><b>文件</b> Wakeup.ppn 17,860 B（SHA256 72707b15…）· porcupine_params_zh.pv 986,339 B（头 porcupine3.0.0）</span>
+    <span><b>样本</b> edge-tts，16 kHz 单声道 16-bit WAV</span>
+    <span><b>判定</b> 512 帧（32 ms），任意帧 ≥ 0 记命中，灵敏度 0.5</span>
+  </div>
+
+  <!-- ===== Tables ===== -->
+  <div class="cols">
+    <div>
+      <h2><span class="bar"></span>唤醒词判定：是「你好小爱」<em>13 候选 × 3 音色</em></h2>
+      <table>
+        <thead>
+          <tr><th>候选词</th><th>命中</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="word">你好小爱</td><td><span class="hit ok">3/3</span></td><td class="time">唯一命中的候选词</td></tr>
+          <tr><td class="word">小爱同学</td><td><span class="hit bad">0/3</span></td><td class="time">缺「你好」不中</td></tr>
+          <tr><td class="word">小爱</td><td><span class="hit bad">0/3</span></td><td class="time">—</td></tr>
+          <tr><td class="word">你好小爱同学</td><td><span class="hit bad">0/3</span></td><td class="time">多「同学」不中（句内也 0）</td></tr>
+          <tr><td class="word">小智（7 音色 + 2 句）</td><td><span class="hit bad">0/9</span></td><td class="time">不是「小智」</td></tr>
+          <tr><td>其余 10 个候选（小爱小爱 / 嗨小爱 / 语音小爱…）</td><td><span class="hit bad">0</span></td><td class="time">全部未中</td></tr>
+        </tbody>
+      </table>
+
+      <h2 style="margin-top:3.2mm;"><span class="bar"></span>识别实测 · 灵敏度 0.5<em>Windows x64 · 3.0.5 补丁引擎</em></h2>
+      <table>
+        <thead>
+          <tr><th>类别</th><th>样本</th><th>命中</th><th>首次命中</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="word">单念「你好小爱」</td><td>7 个中文音色</td><td><span class="hit ok">7/7</span></td><td class="time">1.09–1.22 s</td></tr>
+          <tr><td class="word">句内「你好小爱，…」</td><td>天气 / 放歌 / 几点 / 开灯</td><td><span class="hit ok">8/8</span></td><td class="time">1.06–1.22 s</td></tr>
+          <tr><td class="word">负样本（10 类 × 3）</td><td>你好小智 / 小爱同学 / 你好 / 普通句…</td><td><span class="hit ok">0 误触</span></td><td class="time">—</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div>
+      <h2><span class="bar"></span>平台 / 版本兼容<em>create() 结果</em></h2>
+      <table>
+        <thead>
+          <tr><th>环境</th><th>结果</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="word">Windows · 3.0.5 补丁库</td><td><span class="hit ok">CREATE_OK</span></td></tr>
+          <tr><td class="word">Windows · 3.0.0 原版 + 内置 key</td><td><span class="hit bad">Forbidden</span></td></tr>
+          <tr><td class="word">Windows · 2.2.1 库</td><td><span class="hit bad">版本不符</span></td></tr>
+          <tr><td class="word">Windows · 4.0.3 库</td><td><span class="hit bad">版本不符</span></td></tr>
+          <tr><td class="word">206 aarch64 · 3.0.5 补丁库</td><td><span class="hit bad">平台不符</span></td></tr>
+          <tr><td class="word">CC10 Android · 2.2.1 库</td><td><span class="hit bad">版本+平台</span></td></tr>
+        </tbody>
+      </table>
+
+      <div class="box tint" style="margin-top:2.6mm;">
+        <div class="box-title">灵敏度扫描 <span>0.3 / 0.5 / 0.7</span></div>
+        <table>
+          <thead>
+            <tr><th>灵敏度</th><th>单念</th><th>句内</th><th>小艺</th><th>小艾</th><th>小海</th><th>小智</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>0.3</td><td>6/7</td><td>8/8</td><td>1/3</td><td>3/3</td><td>1/3</td><td>0/3</td></tr>
+            <tr><td><b>0.5</b></td><td><b>7/7</b></td><td><b>8/8</b></td><td>3/3</td><td>3/3</td><td>1/3</td><td>0/3</td></tr>
+            <tr><td>0.7</td><td>7/7</td><td>8/8</td><td>3/3</td><td>3/3</td><td>2/3</td><td>1/3</td></tr>
+          </tbody>
+        </table>
+        <div style="font-size:7pt;color:#475569;margin-top:1mm;line-height:1.5;">建议保持 <b>0.5</b>：0.3 漏 1 个音色，0.7 让「你好小智」「你好小海」误触增加。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Conclusion ===== -->
+  <div class="concl">
+    <h2><span class="bar"></span>结论与建议</h2>
+    <div class="cards">
+      <div class="card">
+        <h3>唤醒词是「你好小爱」</h3>
+        <p>13 个候选词 × 3 音色只有「你好小爱」命中；「小智」0/9。VoiceXiaoai 主程序 <code>main__main__.pyc</code> 原来就是载入这个 <code>Wakeup.ppn</code>，命中后调用 <code>xiaoai.exe</code>。</p>
+      </div>
+      <div class="card warn">
+        <h3>唯一可用组合：Windows + 3.0.5 补丁库</h3>
+        <p>原程序自带 3.0.0 库 + 内置 AccessKey 已 <code>Forbidden (00000136)</code>，原程序现在跑不起来；2.2.1 / 4.0.3 报版本 3.0.0 不匹配；206 aarch64 报平台不符；CC10 Android 2.2.1 版本+平台都不符。</p>
+      </div>
+      <div class="card">
+        <h3>误触提醒</h3>
+        <p>同音「你好小艾」、近音「你好小艺」在 0.5 下 <b>3/3 误触</b>，「你好小海」1/3；「小爱同学」「小爱」「你好小爱同学」都没误触。真实环境需留意电视/手机里出现这些词。</p>
+      </div>
+      <div class="card dark">
+        <h3>限制与后续</h3>
+        <p>仅 TTS 合成音验证，<b>真人 / 远场 / 底噪未测</b>；文件是 Windows 平台 v3.0.0，不可转平台；206 临时目录 <code>/tmp/ww305</code> 已清理，未改动原程序 / CC10 / 206 服务。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Footer ===== -->
+  <div class="foot">
+    <div><b>wakeup-free</b> · 明细 <b>docs/voicexiaoai-wakeup-ppn.md</b> · <a href="index.html">首页</a> · <a href="moss-ww-report.html">新包复测 →</a></div>
+    <div>离线测试 · 无需 AccessKey · 2026-12-18</div>
+  </div>
+
+</div>
+</body>
+</html>

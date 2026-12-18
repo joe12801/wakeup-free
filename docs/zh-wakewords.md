@@ -39,6 +39,8 @@
 
 外部（未收录）：WinAssistant 自带的 `小智.ppn`（Windows 平台 v3.0.0，4,196 字节）+ 同名 `porcupine_params_zh.pv`（头 `porcupine3.0.0`），已在 Windows 3.0.5 实测 7 音色单念 7/7、句内 2/2，近音「小志」误触发 1 次；CC10（Android 2.2.1）与 206（aarch64 3.0.5）因平台/版本不符不可直接加载。详见 [`winassistant-xiaozhi-ppn.md`](winassistant-xiaozhi-ppn.md)。
 
+外部（未收录）：VoiceXiaoai（语音小爱）自带的 `Wakeup.ppn`（Windows 平台 v3.0.0，17,860 字节）+ `porcupine_params_zh.pv`（头 `porcupine3.0.0`），唤醒词为 **「你好小爱」**；Windows 3.0.5 下 7 音色单念 7/7、句内 8/8，负样本 0 误触，但近音「你好小艺」「你好小艾」3/3、「你好小海」1/3 误触；原程序自带 3.0.0 库 + 内置 AccessKey 已 `Forbidden`，206 aarch64 与 CC10 不可用。详见 [`voicexiaoai-wakeup-ppn.md`](voicexiaoai-wakeup-ppn.md)。
+
 ### v3_raspberry-pi/ — pvporcupine 3.0.5（✅ 树莓派 aarch64 a53 配 `porcupine_3.0.5_raspberry-pi-aarch64_bypass/`）
 
 | 文件 | 唤醒词 | 说明 |
